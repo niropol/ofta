@@ -136,11 +136,36 @@ function fechaMedicoYaCargada(fecha, medicoId) {
   return DB.prestacionesRealizadas.some(r => r.estado === 'activa' && r.fecha === fecha && Number(r.medicoRealizadorId) === Number(medicoId));
 }
 
+// Identidad del paciente para comparar duplicados: DNI si hay; si no, apellido+nombre normalizado.
+function _idPaciente(dni, nombre) {
+  const d = String(dni || '').replace(/\D/g, '');
+  if (d) return 'dni:' + d;
+  const n = _normTxt(nombre);
+  return n ? 'nom:' + n : '';
+}
+
+// ¿Ya existe una atención igual cargada? (misma fecha, médico, prestación, OS y paciente).
+function _atencionYaRegistrada(fecha, medicoId, grupo, obraSocial, dni, nombre) {
+  const idP = _idPaciente(dni, nombre);
+  if (!idP) return false;   // sin forma de identificar al paciente, no marcamos duplicado
+  return DB.prestacionesRealizadas.some(r => {
+    if (r.estado !== 'activa') return false;
+    if (r.fecha !== fecha) return false;
+    if (Number(r.medicoRealizadorId) !== Number(medicoId)) return false;
+    if (Number(r.grupoNomenclador) !== Number(grupo)) return false;
+    if ((r.obraSocial || 'Particular') !== (obraSocial || 'Particular')) return false;
+    const pac = DB.pacientes.find(p => p.id === r.pacienteId);
+    const idR = _idPaciente(pac ? pac.dni : '', pac ? [pac.apellido, pac.nombre].filter(Boolean).join(' ') : '');
+    return idR && idR === idP;
+  });
+}
+
 function parsearResumenTabla(texto) {
   let lineas = String(texto || '').split(/\r?\n/).filter(l => l.trim());
   // Saltar encabezado si la primera fila trae rótulos.
   if (lineas.length && /fecha/i.test(lineas[0]) && /(dni|cobertura|paciente|m[eé]dico)/i.test(lineas[0])) lineas = lineas.slice(1);
 
+  const vistasPaste = new Set();   // para detectar filas repetidas dentro del mismo pegado
   return lineas.map((linea, i) => {
     const cols = linea.split('\t').map(c => c.trim());
     const con10 = cols.length >= 10;   // formato con «Nro Afiliado»
@@ -174,21 +199,38 @@ function parsearResumenTabla(texto) {
     else if (!med) problema = 'médico no reconocido';
     else if (!fecha) problema = 'fecha inválida';
 
+    // Duplicados: no se suben. Primero contra lo ya cargado, después repeticiones del propio pegado.
+    let duplicado = false;
+    if (!problema) {
+      const idP = _idPaciente(dni, paciente);
+      const clave = [fecha, med.id, pm.grupo, obraSocial, idP].join('|');
+      if (idP) {
+        if (vistasPaste.has(clave)) duplicado = 'repetida en la tabla';
+        else {
+          vistasPaste.add(clave);
+          if (_atencionYaRegistrada(fecha, med.id, pm.grupo, obraSocial, dni, paciente)) duplicado = 'ya cargada en el sistema';
+        }
+      }
+    }
+
     return {
       fila: i + 1, fecha, fechaTxt, paciente, dni, afiliado,
       medicoTxt, medicoId: med ? med.id : null, medicoNombre: med ? med.nombre : medicoTxt,
       obraSocial, prestTxt, grupo: pm.grupo, descripcion: pm.grupo ? pm.descripcion : prestTxt,
       categoria, esCirugia, arancel: get('arancel'), copago: get('copago'),
       yaCargada: med && fecha ? fechaMedicoYaCargada(fecha, med.id) : false,
+      duplicado,
       problema,
     };
   });
 }
 
 // Aplica el plan tabular: cada fila con su propia fecha/médico/paciente.
+// Los duplicados NO se suben (se cuentan aparte).
 function aplicarResumenTabla(plan) {
-  const res = { ok: 0, omitidas: 0, errores: [] };
+  const res = { ok: 0, omitidas: 0, duplicadas: 0, errores: [] };
   (plan || []).forEach(p => {
+    if (p.duplicado) { res.duplicadas++; return; }
     if (p.problema) { res.omitidas++; return; }
     try {
       const datos = {

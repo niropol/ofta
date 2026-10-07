@@ -281,11 +281,14 @@ function _previewPegarLineas(pv) {
 function _previewPegarTabla(pv) {
   if (!_pegarPlan.length) { pv.innerHTML = '<p class="muted">Pegá la tabla arriba (una fila por paciente).</p>'; return; }
   const rows = _pegarPlan.map(p => {
-    let estado = p.problema
-      ? `<span class="badge-inactivo">${escHtml(p.problema)}</span>`
-      : `<span class="badge-ok">✓ ${escHtml((categoriaInfo(p.categoria) || {}).label || p.categoria)}</span>`;
-    if (!p.problema && p.yaCargada) estado += ' <span class="badge-inactivo" title="Ya hay carga para ese médico ese día">⚠ ya cargada</span>';
-    return `<tr class="${p.problema ? 'fila-inactiva' : ''}">
+    let estado;
+    if (p.problema) estado = `<span class="badge-inactivo">${escHtml(p.problema)}</span>`;
+    else if (p.duplicado) estado = `<span class="badge-inactivo" title="No se sube">🚫 duplicada (${escHtml(p.duplicado)})</span>`;
+    else {
+      estado = `<span class="badge-ok">✓ ${escHtml((categoriaInfo(p.categoria) || {}).label || p.categoria)}</span>`;
+      if (p.yaCargada) estado += ' <span class="muted" style="font-size:11px">(ya hay carga ese día)</span>';
+    }
+    return `<tr class="${(p.problema || p.duplicado) ? 'fila-inactiva' : ''}">
       <td>${escHtml(p.fechaTxt)}</td>
       <td>${escHtml(p.paciente || '—')}${p.dni ? ' <span class="muted" style="font-size:11px">' + escHtml(p.dni) + '</span>' : ''}</td>
       <td>${escHtml(p.medicoNombre || '—')}</td>
@@ -294,16 +297,13 @@ function _previewPegarTabla(pv) {
       <td>${estado}</td>
     </tr>`;
   }).join('');
-  const okN = _pegarPlan.filter(p => !p.problema).length;
+  const subirN = _pegarPlan.filter(p => !p.problema && !p.duplicado).length;
+  const dupN = _pegarPlan.filter(p => p.duplicado).length;
   const faltan = _pegarPlan.filter(p => p.problema === 'prestación no reconocida en el catálogo').length;
-  const dupKeys = [...new Set(_pegarPlan.filter(p => !p.problema && p.yaCargada).map(p => p.fecha + '|' + p.medicoId))];
   let banner = '';
-  if (dupKeys.length) {
-    const txt = dupKeys.map(k => { const [f, mid] = k.split('|'); return escHtml((typeof medicoNombre === 'function' ? medicoNombre(Number(mid)) : mid) + ' · ' + f); }).join('; ');
-    banner += `<div class="aviso" style="margin:6px 0">⚠ Ya hay prestaciones cargadas para: <strong>${txt}</strong>. Si cargás, se pueden duplicar.</div>`;
-  }
+  if (dupN) banner += `<div class="aviso" style="margin:6px 0">🚫 <strong>${dupN} consulta(s) duplicada(s)</strong> (ya cargadas) — <strong>no se van a subir</strong>.</div>`;
   if (faltan) banner += `<div class="aviso" style="margin:6px 0">⚠ ${faltan} fila(s) con prestación no reconocida en el nomenclador — se van a omitir.</div>`;
-  pv.innerHTML = banner + `<p class="muted">${okN}/${_pegarPlan.length} fila(s) reconocida(s).</p>
+  pv.innerHTML = banner + `<p class="muted"><strong>${subirN}</strong> fila(s) a cargar${dupN ? ' · ' + dupN + ' duplicada(s)' : ''}${faltan ? ' · ' + faltan + ' sin reconocer' : ''} (de ${_pegarPlan.length}).</p>
     <table class="tabla"><thead><tr><th>Fecha</th><th>Paciente</th><th>Médico</th><th>Cobertura</th><th>Prestación</th><th>Detección</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -319,17 +319,16 @@ function confirmarPegarResumen() {
 }
 
 function _confirmarPegarTabla() {
-  const okRows = _pegarPlan.filter(p => !p.problema);
-  if (!okRows.length) {
+  const subir = _pegarPlan.filter(p => !p.problema && !p.duplicado);
+  if (!subir.length) {
+    const dupN = _pegarPlan.filter(p => p.duplicado).length;
     const msg = document.getElementById('pegarMsg');
-    if (msg) msg.innerHTML = '<div class="diag-err" style="margin:8px 0">No hay filas reconocidas para cargar. Revisá el nomenclador y los nombres de médico.</div>';
+    if (msg) msg.innerHTML = '<div class="diag-err" style="margin:8px 0">' +
+      (dupN ? 'Todas las consultas ya estaban cargadas (duplicadas): no se subió nada.' : 'No hay filas reconocidas para cargar. Revisá el nomenclador y los nombres de médico.') + '</div>';
     return;
   }
-  const hayDup = okRows.some(p => p.yaCargada);
-  const aplicar = () => _finalizarPegar(aplicarResumenTabla(_pegarPlan));
-  if (hayDup && typeof confirmarUI === 'function') {
-    confirmarUI('Ya hay prestaciones cargadas para algún médico/fecha de esta tabla. ¿Cargar igual? (puede duplicar)').then(ok => { if (ok) aplicar(); });
-  } else aplicar();
+  // Los duplicados nunca se suben (aplicarResumenTabla los saltea).
+  _finalizarPegar(aplicarResumenTabla(_pegarPlan));
 }
 
 function _finalizarPegar(r) {
@@ -342,6 +341,7 @@ function _finalizarPegar(r) {
   if (typeof sincronizarUI === 'function') sincronizarUI(); else renderCargaDiaria();
   let m = 'Cargadas ' + r.ok + ' prestación(es)';
   if (r.unidades && r.unidades !== r.ok) m = 'Cargadas ' + r.ok + ' línea(s) (' + r.unidades + ' unidad/es)';
+  if (r.duplicadas) m += ', ' + r.duplicadas + ' duplicada(s) no subida(s)';
   if (r.omitidas) m += ', ' + r.omitidas + ' omitida(s) sin reconocer';
   if (r.errores && r.errores.length) m += ', ' + r.errores.length + ' con error (' + escHtml(r.errores[0].motivo) + ')';
   avisoUI(m + '.');
