@@ -162,17 +162,44 @@ function _atencionYaRegistrada(fecha, medicoId, grupo, obraSocial, dni, nombre) 
 
 function parsearResumenTabla(texto) {
   let lineas = String(texto || '').split(/\r?\n/).filter(l => l.trim());
-  // Saltar encabezado si la primera fila trae rótulos.
-  if (lineas.length && /fecha/i.test(lineas[0]) && /(dni|cobertura|paciente|m[eé]dico)/i.test(lineas[0])) lineas = lineas.slice(1);
+
+  // Mapeo de columnas. Si la primera fila es un ENCABEZADO, se arma por los rótulos
+  // (robusto ante columnas vacías al final y ante cualquier orden). Si no hay
+  // encabezado, se detecta por contenido: la col 4 («Nro Afiliado») vacía o numérica
+  // indica el formato CON afiliado (si tiene letras, esa col ya es el médico).
+  let idxHeader = null, anchoHeader = 0;
+  if (lineas.length && /fecha/i.test(lineas[0]) && /(dni|cobertura|paciente|m[eé]dico)/i.test(lineas[0])) {
+    const h = lineas[0].split('\t').map(c => _normTxt(c));
+    const buscar = re => h.findIndex(c => re.test(c));
+    idxHeader = {
+      fecha: buscar(/fecha/), nombre: buscar(/nombre|apellido|paciente/), dni: buscar(/dni|documento/),
+      afiliado: buscar(/afiliad/), medico: buscar(/medico/), cobertura: buscar(/cobertura|obra ?social/),
+      consulta: buscar(/consulta|practica/), cirugia: buscar(/cirug/), arancel: buscar(/arancel/), copago: buscar(/copago/),
+    };
+    anchoHeader = h.length;
+    lineas = lineas.slice(1);
+  }
 
   const vistasPaste = new Set();   // para detectar filas repetidas dentro del mismo pegado
   return lineas.map((linea, i) => {
     const cols = linea.split('\t').map(c => c.trim());
-    const con10 = cols.length >= 10;   // formato con «Nro Afiliado»
-    const idx = con10
-      ? { fecha: 0, nombre: 1, dni: 2, afiliado: 3, medico: 4, cobertura: 5, consulta: 6, cirugia: 7, arancel: 8, copago: 9 }
-      : { fecha: 0, nombre: 1, dni: 2, afiliado: null, medico: 3, cobertura: 4, consulta: 5, cirugia: 6, arancel: 7, copago: 8 };
-    const get = k => (idx[k] != null && cols[idx[k]] != null) ? cols[idx[k]] : '';
+
+    // Mapa de columnas y relleno de celdas vacías faltantes (al final no generan tab).
+    let idx, ancho;
+    if (idxHeader) {
+      idx = idxHeader; ancho = anchoHeader;
+    } else {
+      // ¿Hay columna «Nro Afiliado»? Se decide por dónde cae el MÉDICO (contra la lista real):
+      // si matchea en la col 5 (índice 4) hay afiliado antes; si matchea en la col 4 (índice 3) no.
+      const conAfiliado = _matchMedicoTxt(cols[4]) ? true
+        : (_matchMedicoTxt(cols[3]) ? false : (cols.length >= 10));
+      idx = conAfiliado
+        ? { fecha: 0, nombre: 1, dni: 2, afiliado: 3, medico: 4, cobertura: 5, consulta: 6, cirugia: 7, arancel: 8, copago: 9 }
+        : { fecha: 0, nombre: 1, dni: 2, afiliado: -1, medico: 3, cobertura: 4, consulta: 5, cirugia: 6, arancel: 7, copago: 8 };
+      ancho = conAfiliado ? 10 : 9;
+    }
+    while (cols.length < ancho) cols.push('');
+    const get = k => (idx[k] != null && idx[k] >= 0 && cols[idx[k]] != null) ? cols[idx[k]] : '';
 
     const fechaTxt = get('fecha');
     const fecha = _parseFechaTabla(fechaTxt);
@@ -193,8 +220,7 @@ function parsearResumenTabla(texto) {
     const categoria = esCirugia ? 'cirugia' : pm.categoria;
 
     let problema = null;
-    if (cols.length < 8) problema = 'faltan columnas (esperaba 9 o 10)';
-    else if (!prestTxt) problema = 'sin prestación (Consulta/Práctica y Cirugía vacías)';
+    if (!prestTxt) problema = 'sin prestación (Consulta/Práctica y Cirugía vacías)';
     else if (!pm.grupo) problema = 'prestación no reconocida en el catálogo';
     else if (!med) problema = 'médico no reconocido';
     else if (!fecha) problema = 'fecha inválida';
