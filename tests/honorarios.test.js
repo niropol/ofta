@@ -16,8 +16,8 @@ describe('Valores fijos a médicos', () => {
   it('override por médico gana sobre el general; sin override cae al general', () => {
     app.setValorMedico('cirugia', null, 120000, '2026-01-01');
     app.setValorMedico('cirugia', 501, 150000, '2026-01-01');
-    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10')).toEqual({ valor: 150000, origen: 'medico' });
-    expect(app.valorMedicoVigente('cirugia', 502, '2026-03-10')).toEqual({ valor: 120000, origen: 'general' });
+    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10')).toEqual({ valor: 150000, origen: 'medico', modo: 'fijo' });
+    expect(app.valorMedicoVigente('cirugia', 502, '2026-03-10')).toEqual({ valor: 120000, origen: 'general', modo: 'fijo' });
   });
 
   it('versionado: un cambio no recalcula el pasado', () => {
@@ -33,8 +33,8 @@ describe('Valores fijos a médicos', () => {
     app.setValorMedico('cirugia', null, 100000, '2026-01-01');                 // valor general de cirugía
     app.setValorMedico('cirugia', null, 160000, '2026-01-01', catarata.grupo); // valor puntual catarata
     // Catarata usa su valor puntual; pterigión (sin puntual) cae al general.
-    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10', catarata.grupo)).toEqual({ valor: 160000, origen: 'item' });
-    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10', pterigion.grupo)).toEqual({ valor: 100000, origen: 'general' });
+    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10', catarata.grupo)).toEqual({ valor: 160000, origen: 'item', modo: 'fijo' });
+    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10', pterigion.grupo)).toEqual({ valor: 100000, origen: 'general', modo: 'fijo' });
     const rc = app.registrarPrestacion({ fecha: '2026-03-10', categoria: 'cirugia', grupoNomenclador: catarata.grupo, medicoRealizadorId: 501 });
     expect(app.honorariosDePrestacion(rc).realizador.monto).toBe(160000);
   });
@@ -43,8 +43,8 @@ describe('Valores fijos a médicos', () => {
     const catarata = app.crearPrestacion({ categoria: 'cirugia', descripcion: 'Catarata', vigenciaDesde: '2026-01-01' });
     app.setValorMedico('cirugia', null, 160000, '2026-01-01', catarata.grupo);
     app.setValorMedico('cirugia', 501, 180000, '2026-01-01', catarata.grupo);
-    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10', catarata.grupo)).toEqual({ valor: 180000, origen: 'medico_item' });
-    expect(app.valorMedicoVigente('cirugia', 502, '2026-03-10', catarata.grupo)).toEqual({ valor: 160000, origen: 'item' });
+    expect(app.valorMedicoVigente('cirugia', 501, '2026-03-10', catarata.grupo)).toEqual({ valor: 180000, origen: 'medico_item', modo: 'fijo' });
+    expect(app.valorMedicoVigente('cirugia', 502, '2026-03-10', catarata.grupo)).toEqual({ valor: 160000, origen: 'item', modo: 'fijo' });
   });
 
   it('rechaza vigencia anterior o igual a la actual, y valor negativo', () => {

@@ -22,10 +22,10 @@ const EXPONER = [
   'DB', 'CATEGORIAS', 'CATEGORIA_IDS', 'CATEGORIAS_NOMENCLADOR', 'CATEGORIAS_REALIZADAS', 'CATEGORIAS_REGLA', 'ROLES', 'MONEDAS', 'MEDIOS_PAGO', 'COLECCIONES',
   'categoriaInfo', 'derivaCategoriaDe',
   // pagos a médicos (valores fijos)
-  'redondearAbajo', 'CATEGORIAS_VALOR_MEDICO', 'valorMedicoVigente', 'setValorMedico', 'setValorMedicoActual', 'setValorMedicoDeMes', 'vigenciaValorMedico', 'listarValoresMedicoActuales',
+  'redondearAbajo', 'CATEGORIAS_VALOR_MEDICO', 'valorMedicoVigente', 'montoValorMedico', 'setValorMedico', 'setValorMedicoActual', 'setValorMedicoDeMes', 'vigenciaValorMedico', 'listarValoresMedicoActuales',
   'setHonorarioMedicoInsumo',
   'honorariosDePrestacion', 'honorariosDeMedico', 'honorariosDelMes',
-  'renderValoresMedico', 'abrirNuevoValorMedico', 'guardarValorMedico', 'calcularPreviewHonorarios', 'onValorCategoriaChange',
+  'renderValoresMedico', 'calcularPreviewHonorarios',
   // caja
   'CATEGORIAS_GASTO', 'registrarMovimientoCaja', 'registrarGasto', 'editarMovimientoCaja',
   'eliminarMovimientoCaja', 'registrarEgresoPagoMedico', 'quitarEgresosDeLiquidacion',
@@ -45,16 +45,14 @@ const EXPONER = [
   // persistencia
   'marcarCambios', 'cargarDesdeNube', 'guardarEnNube', 'exportarBackupObj', 'importarBackupObj',
   // ABM de médicos
-  'renderMedicos', 'abrirNuevoMedico', 'editarMedico', 'guardarMedico',
+  'renderMedicos', 'renderMedicosConsul', 'abrirNuevoMedico', 'editarMedico', 'guardarMedico',
   'eliminarMedico', 'toggleEstadoMedico', '_referenciasMedico',
   // nomenclador: lógica de versionado de precios
   'hoyISO', 'versionesDe', 'precioVigente', 'versionActual', 'listarPrestaciones',
   'crearPrestacion', 'editarPrestacion', 'versionarPrecio', 'toggleEstadoPrestacion',
   'eliminarPrestacion', '_referenciasNomenclador', 'fmtMoneda',
   // nomenclador: UI
-  'renderNomenclador', '_poblarFiltroCategoria', 'abrirNuevaPrestacion', 'editarPrestacionUI',
-  'guardarPrestacion', 'abrirNuevoPrecio', 'guardarNuevoPrecio', 'onCategoriaChangePrest',
-  'verHistorialPrestacion', 'inactivarPrestacionUI', 'eliminarPrestacionUI',
+  'editarPrestacionUI', 'guardarPrestacion', 'onCategoriaChangePrest', 'eliminarPrestacionUI', 'inactivarPrestacionUI',
   'setCostoInsumo',
   // obras sociales
   'renderOS', 'abrirNuevaOS', 'editarOS', 'guardarOS', 'toggleEstadoOS', 'eliminarOS',
@@ -69,7 +67,7 @@ const EXPONER = [
   'agregarInsumoReg', 'quitarInsumoReg',
   // carga diaria (parte visible) y panel del mes
   'renderCargaDiaria', 'cdAgregarConsulta', 'cdAgregarEstudio', 'cdEditarCantidad', 'cdNuevaCirugia', 'cdSedeChange',
-  'cdConOsChange', 'cdEstOsChange', '_optsNomencladorCatsOS', 'renderPanelMes',
+  'cdConOsChange', 'cdEstOsChange', '_optsNomencladorCatsOS', 'renderPanelMes', 'abrirCargaDia', 'cerrarCargaDia', 'cdModoCarga', 'cdFechaModalChange',
   // liquidaciones
   'liquidacionDe', 'liquidacionCerradaDe', 'prestacionBloqueada', 'generarLiquidacion',
   'cerrarLiquidacion', 'reabrirLiquidacion', 'eliminarLiquidacion', 'listarLiquidaciones',
@@ -77,12 +75,12 @@ const EXPONER = [
   'renderLiquidaciones', 'generarLiquidacionUI', 'cerrarLiquidacionUI',
   'liquidacionesDesactualizadas', 'recalcularLiquidacion', 'renderHistorialPagos',
   // estadísticas
-  'resumenMes', 'resumenMedicoMes', 'controlInterno', 'resumenMesTextoWhatsApp', 'csvContable', 'desgloseCategoriasMes',
-  'renderEstadisticas', 'switchStatView', 'renderDashboard',
+  'resumenMes', 'resumenMedicoMes', 'resumenMedicoControl', 'categoriasOrdenadasMedico', 'atencionesMedicoMes', 'registrarResumenEnviado', 'resumenEnviadoDe', 'olvidarResumenEnviado', 'medicosPendientesResumen', 'controlInterno', 'resumenMesTextoWhatsApp', 'csvContable', 'desgloseCategoriasMes',
+  'renderEstadisticas', 'switchStatView', 'renderDashboard', 'verPreliqMedico', 'seleccionarMedicoStat', 'enviarResumenMedicoMail', 'marcarResumenEnviadoUI', 'desmarcarResumenEnviadoUI', '_textoResumenMedicoControl', '_htmlResumenMedicoControl', '_textoWhatsAppMedico',
   // usuarios / permisos / auditoría
   'ROL_LABEL', 'PERMISOS_SECCIONES', 'rolActual', 'puedeVerSeccion', 'setUsuarioActual',
   'guardarUsuarioDatos', 'toggleEstadoUsuario', 'eliminarUsuario', 'listarAuditoria',
-  'renderUsuarios', 'renderAuditoria', 'aplicarPermisos', 'poblarActuandoComo',
+  'renderUsuarios', 'renderAuditoria', 'aplicarPermisos',
   // sedes (ABM)
   'renderSedes', 'abrirNuevaSede', 'editarSede', 'guardarSede', 'toggleEstadoSede',
   'eliminarSede', '_referenciasSede', 'marcarSedeActiva',
@@ -107,10 +105,11 @@ const EXPONER = [
   'alarmasVencidas', 'totalAvisos', 'renderAvisos', 'editarAlarmaUI',
   // pegar resumen (carga rápida)
   'parsearResumenDiario', 'aplicarResumenDiario',
+  'esResumenTabla', 'parsearResumenTabla', 'aplicarResumenTabla', 'fechaMedicoYaCargada',
   // diagnóstico (Etapa 9)
   'runSelfTests', 'diagnosticoDatos', 'estadoNube', 'verificarNube',
   // navegación
-  'showSection', 'init',
+  'showSection', 'init', 'dashTab',
   // autenticación y roles por email
   'ACCESOS', 'loginActivo', 'resolverRolPorEmail', 'obtenerRolDeUsuario', '_usuarioParaEmail',
 ];
@@ -150,7 +149,7 @@ export function resetDatos(app) {
   ['medicos', 'obrasSociales', 'pacientes', 'nomenclador', 'reglasReparto',
    'prestacionesRealizadas', 'cobros', 'gastos', 'pagosMedicos', 'cajaMovimientos',
    'cajaCierres', 'contratos', 'aliasContrato', 'valoresMedico', 'consultorios', 'horarios',
-   'derivaciones', 'alarmas', 'auditoria'].forEach(c => { D[c] = []; });
+   'derivaciones', 'alarmas', 'auditoria', 'resumenesEnviados'].forEach(c => { D[c] = []; });
   return D;
 }
 
