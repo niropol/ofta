@@ -37,6 +37,16 @@ function irDesdeAviso(area) {
     if (typeof switchStatView === 'function') switchStatView('medico');
     return;
   }
+  if (area === 'pagos-medicos') {   // liquidaciones en borrador → Cobros y pagos ▸ Pagos a médicos
+    if (typeof irA === 'function') irA('cobrospagos');
+    if (typeof adminTab === 'function') adminTab('liquidaciones');
+    return;
+  }
+  if (area === 'cobros-sam') {      // obras sociales sin cobro → Cobros y pagos ▸ Cobros de SAM
+    if (typeof irA === 'function') irA('cobrospagos');
+    if (typeof adminTab === 'function') adminTab('cobros');
+    return;
+  }
   if (typeof irA === 'function') irA(area);
 }
 

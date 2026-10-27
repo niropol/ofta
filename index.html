@@ -300,13 +300,12 @@
 
 <header class="top">
   <div class="brand">
-    <img src="logo.png?v=38" alt="SAM — Centro de Diagnóstico Médico" style="height:34px;background:#fff;border-radius:7px;padding:4px 8px;display:block">
+    <img src="logo.png?v=39" alt="SAM — Centro de Diagnóstico Médico" style="height:34px;background:#fff;border-radius:7px;padding:4px 8px;display:block">
   </div>
   <nav class="topnav" id="topnav">
     <button class="topnav-item active" data-dest="dashboard" onclick="irA('dashboard')"><span class="nav-icon">🏠</span> Dashboard</button>
     <button class="topnav-item" data-dest="carga" onclick="irA('carga')"><span class="nav-icon">📋</span> Carga diaria</button>
-    <button class="topnav-item" data-dest="pagos" onclick="irA('pagos')"><span class="nav-icon">💵</span> Pagos</button>
-    <button class="topnav-item" data-dest="finanzas" onclick="irA('finanzas')"><span class="nav-icon">💸</span> Finanzas</button>
+    <button class="topnav-item" data-dest="cobrospagos" onclick="irA('cobrospagos')"><span class="nav-icon">💵</span> Cobros y pagos</button>
     <button class="topnav-item" data-dest="config" onclick="irA('config')"><span class="nav-icon">⚙️</span> Configuración</button>
   </nav>
   <div class="top-actions">
@@ -343,7 +342,7 @@
         </div>
         <div class="panel">
           <div class="section-head"><h3 style="margin:0">Atenciones por médico (mes)</h3>
-            <button class="btn secundario btn-sm" onclick="irA('pagos')">Ir a Pagos</button>
+            <button class="btn secundario btn-sm" onclick="irA('cobrospagos'); adminTab('liquidaciones')">Ir a Pagos a médicos</button>
           </div>
           <div id="dashMedicos"></div>
         </div>
@@ -1212,42 +1211,42 @@
   </div>
 </div>
 
-<script src="js/datos.js?v=38"></script>
-<script src="js/auditoria.js?v=38"></script>
-<script src="js/usuarios.js?v=38"></script>
-<script src="js/nomenclador.js?v=38"></script>
-<script src="js/contratos.js?v=38"></script>
-<script src="js/matching.js?v=38"></script>
-<script src="js/pegar-resumen.js?v=38"></script>
-<script src="js/prestaciones.js?v=38"></script>
-<script src="js/honorarios.js?v=38"></script>
-<script src="js/caja.js?v=38"></script>
-<script src="js/liquidaciones.js?v=38"></script>
-<script src="js/derivaciones.js?v=38"></script>
-<script src="js/alarmas.js?v=38"></script>
-<script src="js/estadisticas.js?v=38"></script>
-<script src="js/ui-medicos.js?v=38"></script>
-<script src="js/ui-nomenclador.js?v=38"></script>
-<script src="js/ui-prestaciones.js?v=38"></script>
-<script src="js/ui-obras-sociales.js?v=38"></script>
-<script src="js/ui-sedes.js?v=38"></script>
-<script src="js/ui-consultorios.js?v=38"></script>
-<script src="js/ui-contratos.js?v=38"></script>
-<script src="js/ui-admin.js?v=38"></script>
-<script src="js/ui-honorarios.js?v=38"></script>
-<script src="js/ui-caja.js?v=38"></script>
-<script src="js/ui-liquidaciones.js?v=38"></script>
-<script src="js/ui-derivaciones.js?v=38"></script>
-<script src="js/ui-alarmas.js?v=38"></script>
-<script src="js/ui-estadisticas.js?v=38"></script>
-<script src="js/ui-carga-diaria.js?v=38"></script>
-<script src="js/ui-panel.js?v=38"></script>
-<script src="js/ui-usuarios.js?v=38"></script>
-<script src="js/diagnostico.js?v=38"></script>
-<script src="js/ui-diagnostico.js?v=38"></script>
-<script src="js/ui-dialogos.js?v=38"></script>
-<script src="js/auth.js?v=38"></script>
-<script src="js/persistencia.js?v=38"></script>
+<script src="js/datos.js?v=39"></script>
+<script src="js/auditoria.js?v=39"></script>
+<script src="js/usuarios.js?v=39"></script>
+<script src="js/nomenclador.js?v=39"></script>
+<script src="js/contratos.js?v=39"></script>
+<script src="js/matching.js?v=39"></script>
+<script src="js/pegar-resumen.js?v=39"></script>
+<script src="js/prestaciones.js?v=39"></script>
+<script src="js/honorarios.js?v=39"></script>
+<script src="js/caja.js?v=39"></script>
+<script src="js/liquidaciones.js?v=39"></script>
+<script src="js/derivaciones.js?v=39"></script>
+<script src="js/alarmas.js?v=39"></script>
+<script src="js/estadisticas.js?v=39"></script>
+<script src="js/ui-medicos.js?v=39"></script>
+<script src="js/ui-nomenclador.js?v=39"></script>
+<script src="js/ui-prestaciones.js?v=39"></script>
+<script src="js/ui-obras-sociales.js?v=39"></script>
+<script src="js/ui-sedes.js?v=39"></script>
+<script src="js/ui-consultorios.js?v=39"></script>
+<script src="js/ui-contratos.js?v=39"></script>
+<script src="js/ui-admin.js?v=39"></script>
+<script src="js/ui-honorarios.js?v=39"></script>
+<script src="js/ui-caja.js?v=39"></script>
+<script src="js/ui-liquidaciones.js?v=39"></script>
+<script src="js/ui-derivaciones.js?v=39"></script>
+<script src="js/ui-alarmas.js?v=39"></script>
+<script src="js/ui-estadisticas.js?v=39"></script>
+<script src="js/ui-carga-diaria.js?v=39"></script>
+<script src="js/ui-panel.js?v=39"></script>
+<script src="js/ui-usuarios.js?v=39"></script>
+<script src="js/diagnostico.js?v=39"></script>
+<script src="js/ui-diagnostico.js?v=39"></script>
+<script src="js/ui-dialogos.js?v=39"></script>
+<script src="js/auth.js?v=39"></script>
+<script src="js/persistencia.js?v=39"></script>
 <script>
 // ── Navegación entre secciones ──
 function showSection(id) {
@@ -1277,8 +1276,14 @@ function irA(dest) {
 // Admin en 2 niveles: áreas (Resumen / Finanzas / Configuración / Seguridad) →
 // cada una con sus sub-pestañas (paneles).
 const ADMIN_AREAS = {
-  finanzas:  { tabs: [['cobros', 'Cobros de SAM'], ['caja', 'Caja']] },
-  pagos:     { tabs: [['liquidaciones', 'Liquidaciones del mes'], ['valores', 'Valores a médicos'], ['menor', 'Prestaciones de menor valor'], ['histpagos', 'Historial de pagos']] },
+  cobrospagos: { tabs: [
+    ['cobros', 'Cobros de SAM'],
+    ['liquidaciones', 'Pagos a médicos'],
+    ['valores', 'Valores a médicos'],
+    ['menor', 'Prestaciones de menor valor'],
+    ['histpagos', 'Historial de pagos'],
+    ['caja', 'Caja'],
+  ] },
   avisos:    { tabs: [['avisos', 'Avisos']] },
   config:    { tabs: [['nomcon', 'Nomenclador y contratos'], ['honorarios', 'Insumos'], ['medicos', 'Médicos/Consul'], ['agenda', 'Agenda'], ['seguridad', 'Usuarios y seguridad']] },
 };
@@ -1303,7 +1308,7 @@ function adminArea(area) {
 function adminTab(p) {
   document.querySelectorAll('#section-admin .adminpanel').forEach(el => { el.hidden = el.dataset.p !== p; });
   document.querySelectorAll('#adminSubtabs button').forEach(b => b.classList.toggle('active', b.dataset.p === p));
-  const render = { avisos: 'renderAvisos', liquidaciones: 'renderLiquidaciones', histpagos: 'renderHistorialPagos', valores: 'renderValoresMedico', menor: 'renderMenorValor', caja: 'renderCaja', medicos: 'renderMedicosConsul', honorarios: 'renderAdmin', agenda: 'renderAgendaConfig', seguridad: 'renderUsuariosYAuditoria' }[p];
+  const render = { cobros: 'renderCobroSAM', avisos: 'renderAvisos', liquidaciones: 'renderLiquidaciones', histpagos: 'renderHistorialPagos', valores: 'renderValoresMedico', menor: 'renderMenorValor', caja: 'renderCaja', medicos: 'renderMedicosConsul', honorarios: 'renderAdmin', agenda: 'renderAgendaConfig', seguridad: 'renderUsuariosYAuditoria' }[p];
   if (render && typeof window[render] === 'function') { try { window[render](); } catch (e) {} }
 }
 
@@ -1342,7 +1347,7 @@ function init() {
   if (cdFecha && !cdFecha.value) cdFecha.value = hoyISO();
   sincronizarUI();
   renderUsuariosYAuditoria();
-  if (typeof adminArea === 'function') adminArea('pagos');  // prepara un área de Admin por defecto
+  if (typeof adminArea === 'function') adminArea('cobrospagos');  // prepara un área de Admin por defecto
   if (typeof aplicarPermisos === 'function') aplicarPermisos();
   // Admin arranca en el Dashboard; las secretarías (sin acceso) caen en Carga diaria.
   const inicio = (typeof puedeVerSeccion === 'function' && puedeVerSeccion('section-dashboard')) ? 'dashboard' : 'carga';

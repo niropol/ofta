@@ -18,10 +18,10 @@ function avisosAutomaticos(mes) {
     if (rd.pendiente) avisos.push({ tipo: 'info', texto: rd.pendiente + ' derivación(es) pendiente(s) de programar', area: 'derivaciones' });
   }
   const borr = DB.pagosMedicos.filter(p => p.mes === m && p.estado === 'borrador');
-  if (borr.length) avisos.push({ tipo: 'importante', texto: borr.length + ' liquidación(es) de ' + m + ' en borrador (sin cerrar)', area: 'finanzas' });
+  if (borr.length) avisos.push({ tipo: 'importante', texto: borr.length + ' liquidación(es) de ' + m + ' en borrador (sin cerrar)', area: 'pagos-medicos' });
   if (typeof comparacionCobrosMes === 'function') {
     const c = comparacionCobrosMes(m);
-    if (c.pendientes) avisos.push({ tipo: 'importante', texto: c.pendientes + ' obra(s) social(es) de ' + m + ' sin cobro registrado', area: 'finanzas' });
+    if (c.pendientes) avisos.push({ tipo: 'importante', texto: c.pendientes + ' obra(s) social(es) de ' + m + ' sin cobro registrado', area: 'cobros-sam' });
   }
   if (typeof ingresoSAMDelMes === 'function') {
     const s = ingresoSAMDelMes(m);
