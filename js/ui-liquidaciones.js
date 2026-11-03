@@ -53,17 +53,26 @@ function renderLiquidaciones() {
           : `<button onclick="reabrirLiquidacionUI(${liq.id})">Reabrir</button>`}`;
     }
     const montoMostrado = liq ? liq.total : totalCalc;
+    const detBtn = `<button title="Ver prestación por prestación (fecha, paciente, honorario)" onclick="toggleLiqDetalle(${mid})">Detalle</button>`;
     return `<tr>
       <td>${escHtml(nombre)}</td>
       <td class="num">${fmtMoneda(montoMostrado, 'ARS')}</td>
       <td>${estado}</td>
-      <td class="acc">${acciones}</td>
-    </tr>`;
+      <td class="acc">${detBtn} ${acciones}</td>
+    </tr>
+    <tr class="liqdet-row" id="liqdet_${mid}" hidden><td colspan="4" style="background:#f8fafc;padding:4px 10px">${_detalleLiquidacionHTML(mid, mes)}</td></tr>`;
   }).join('');
 
   // Resumen del mes (estilo OIP): total a pagar + estados.
+  // "A pagar este mes" = lo que efectivamente tocaría pagar: el total de la liquidación
+  // si ya está generada, o el cálculo en vivo si todavía no (así no muestra $0 cuando
+  // aún no generaste nada pero la tabla ya dice cuánto va cada médico).
   const liqs = listarLiquidaciones(mes);
-  const totalMes = liqs.reduce((s, l) => s + l.total, 0);
+  const totalMes = [...ids].reduce((s, mid) => {
+    const l = liquidacionDe(mid, mes);
+    const hc = calc.find(h => h.medicoId === mid);
+    return s + (l ? l.total : (hc ? hc.total : 0));
+  }, 0);
   const nCerradas = liqs.filter(l => l.estado === 'cerrada').length;
   const nBorr = liqs.filter(l => l.estado === 'borrador').length;
   const nSinGen = [...ids].filter(mid => !liquidacionDe(mid, mes)).length;
@@ -80,6 +89,44 @@ function renderLiquidaciones() {
       <thead><tr><th>Médico</th><th class="num">A depositar</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
+}
+
+// ── Detalle expandible por médico (preliquidación prestación por prestación) ──
+// Si ya hay liquidación generada, muestra su detalle "congelado"; si no, calcula
+// en vivo con los valores y prestaciones actuales del mes.
+function _detalleLiquidacionHTML(medicoId, mes) {
+  const mid = Number(medicoId);
+  const liq = liquidacionDe(mid, mes);
+  let detalle;
+  if (liq && liq.detalle && liq.detalle.length) {
+    detalle = liq.detalle.map(d => ({ fecha: d.fecha, paciente: d.paciente || '', descripcion: d.descripcion, rol: d.rol, monto: d.monto }));
+  } else {
+    const h = honorariosDeMedico(mid, mes);
+    detalle = h.detalle.map(d => {
+      const reg = DB.prestacionesRealizadas.find(r => r.id === d.prestacionId);
+      return { fecha: d.fecha, paciente: reg ? (reg.pacienteNombre || '') : '', descripcion: d.descripcion, rol: d.rol, monto: d.monto };
+    });
+  }
+  if (!detalle.length) return '<p class="muted" style="margin:8px 0">Sin prestaciones para este médico en el mes.</p>';
+  detalle.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
+  const filas = detalle.map(d => `<tr>
+      <td>${escHtml(d.fecha || '')}</td>
+      <td>${escHtml(d.paciente || '')}</td>
+      <td>${escHtml(d.descripcion || '')}</td>
+      <td>${d.rol === 'derivador' ? 'Derivador' : 'Realizador'}</td>
+      <td class="num">${fmtMoneda(d.monto, 'ARS')}</td>
+    </tr>`).join('');
+  const total = detalle.reduce((s, d) => s + d.monto, 0);
+  return `<table class="tabla" style="margin:8px 0">
+      <thead><tr><th>Fecha</th><th>Paciente</th><th>Prestación</th><th>Rol</th><th class="num">Honorario</th></tr></thead>
+      <tbody>${filas}</tbody>
+      <tfoot><tr><th colspan="4" style="text-align:right">Total a depositar</th><th class="num">${fmtMoneda(total, 'ARS')}</th></tr></tfoot>
+    </table>`;
+}
+
+function toggleLiqDetalle(medicoId) {
+  const el = document.getElementById('liqdet_' + Number(medicoId));
+  if (el) el.hidden = !el.hidden;
 }
 
 function generarLiquidacionUI(medicoId) {

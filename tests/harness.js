@@ -25,7 +25,7 @@ const EXPONER = [
   'redondearAbajo', 'CATEGORIAS_VALOR_MEDICO', 'valorMedicoVigente', 'montoValorMedico', 'setValorMedico', 'setValorMedicoActual', 'setValorMedicoDeMes', 'vigenciaValorMedico', 'listarValoresMedicoActuales',
   'setHonorarioMedicoInsumo',
   'honorariosDePrestacion', 'honorariosDeMedico', 'honorariosDelMes',
-  'renderValoresMedico', 'calcularPreviewHonorarios',
+  'renderValoresMedico', 'guardarValorInlineUI',
   // caja
   'CATEGORIAS_GASTO', 'registrarMovimientoCaja', 'registrarGasto', 'editarMovimientoCaja',
   'eliminarMovimientoCaja', 'registrarEgresoPagoMedico', 'quitarEgresosDeLiquidacion',
@@ -73,6 +73,7 @@ const EXPONER = [
   'cerrarLiquidacion', 'reabrirLiquidacion', 'eliminarLiquidacion', 'listarLiquidaciones',
   'mensajeLiquidacionWhatsApp',
   'renderLiquidaciones', 'generarLiquidacionUI', 'cerrarLiquidacionUI',
+  'toggleLiqDetalle', '_detalleLiquidacionHTML',
   'liquidacionesDesactualizadas', 'recalcularLiquidacion', 'renderHistorialPagos',
   // estadísticas
   'resumenMes', 'resumenMedicoMes', 'resumenMedicoControl', 'categoriasOrdenadasMedico', 'atencionesMedicoMes', 'registrarResumenEnviado', 'resumenEnviadoDe', 'olvidarResumenEnviado', 'medicosPendientesResumen', 'controlInterno', 'resumenMesTextoWhatsApp', 'csvContable', 'desgloseCategoriasMes',

@@ -84,6 +84,10 @@ function renderValoresMedico() {
           <option value="fijo"${modo === 'fijo' ? ' selected' : ''}>$</option>
           <option value="pct"${modo === 'pct' ? ' selected' : ''}>%</option>
         </select>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;margin-top:4px">
+        <span style="font-size:11px;color:var(--text2)" title="Desde qué mes rige este valor (en adelante, hasta el próximo cambio). Cambialo para corregir un mes pasado.">rige desde</span>
+        <input type="month" id="${id}_desde" value="${escHtml(mesSel)}" style="font-size:12px;width:120px">
       </div></td>
       ${celdaSug(grupo)}
       <td class="muted">${hint}</td>
@@ -160,7 +164,12 @@ function guardarValorInlineUI(categoria, grupo, medicoId, inputId) {
   if (v === '') return;  // vacío = sin cambio (para el override vacío usá "quitar" — próxima)
   const modoEl = document.getElementById(inputId + '_modo');
   const modo = modoEl ? modoEl.value : 'fijo';
-  const mes = (document.getElementById('valMes') || {}).value || hoyISO().slice(0, 7);
+  // "rige desde" propio de la fila (más directo que depender del selector de arriba).
+  // Si queda vacío, cae al mes que se está viendo (#valMes) o al mes actual.
+  const desdeEl = document.getElementById(inputId + '_desde');
+  const mes = (desdeEl && desdeEl.value)
+    ? desdeEl.value
+    : ((document.getElementById('valMes') || {}).value || hoyISO().slice(0, 7));
   try { setValorMedicoDeMes(categoria, medicoId || null, v, mes, grupo || null, modo); }
   catch (e) { avisoUI(e.message); return; }
   if (typeof sincronizarUI === 'function') sincronizarUI(); else renderValoresMedico();
@@ -176,29 +185,6 @@ function guardarHonInsumoInlineUI(grupo) {
   if (typeof ofrecerRecalcularAfectadas === "function") ofrecerRecalcularAfectadas();
 }
 
-// ── Vista previa de pagos del mes ──
-function calcularPreviewHonorarios() {
-  const cont = document.getElementById('previewHonorarios');
-  if (!cont) return;
-  const mesEl = document.getElementById('prevMes');
-  const mes = mesEl ? mesEl.value : '';
-  if (!mes) { cont.innerHTML = '<p class="muted">Elegí un mes.</p>'; return; }
-
-  const meds = honorariosDelMes(mes);
-  if (meds.length === 0) { cont.innerHTML = '<p class="vacio">No hay prestaciones activas en ese mes.</p>'; return; }
-
-  const rows = meds.map(h => {
-    const flags = h.faltaValor.length
-      ? '<span class="badge-inactivo">falta valor de ' + h.faltaValor.map(c => escHtml(_catValLabel(c))).join(', ') + '</span>'
-      : '<span class="muted">ok</span>';
-    return `<tr><td>${escHtml(medicoNombre(h.medicoId))}</td><td class="num">${fmtMoneda(h.total, 'ARS')}</td><td>${flags}</td></tr>`;
-  }).join('');
-  const totalMes = meds.reduce((s, h) => s + h.total, 0);
-  cont.innerHTML = `
-    <table class="tabla">
-      <thead><tr><th>Médico</th><th class="num">Pago (ARS)</th><th>Observaciones</th></tr></thead>
-      <tbody>${rows}</tbody>
-      <tfoot><tr><th>Total del mes</th><th class="num">${fmtMoneda(totalMes, 'ARS')}</th><th></th></tr></tfoot>
-    </table>
-    <p class="muted">Vista previa. La liquidación formal, el comprobante y el egreso en caja se hacen en Admin ▸ Liquidaciones.</p>`;
-}
+// La vista previa de pagos del mes se unificó con «Pagos a médicos» (renderLiquidaciones):
+// ese panel ya lista a cada médico con su total y permite expandir el detalle, generar,
+// enviar y cerrar. Así hay UN solo lugar para la preliquidación y el pago.
