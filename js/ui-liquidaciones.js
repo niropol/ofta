@@ -91,36 +91,78 @@ function renderLiquidaciones() {
     </table>`;
 }
 
-// ── Detalle expandible por médico (preliquidación prestación por prestación) ──
-// Si ya hay liquidación generada, muestra su detalle "congelado"; si no, calcula
-// en vivo con los valores y prestaciones actuales del mes.
+// Etiquetas por categoría para el detalle: emoji, singular, plural y si lleva desglose
+// por tipo (consultas no; estudios/cirugías/prácticas/derivaciones sí: "cuáles").
+const _CAT_DET = {
+  consulta: ['🩺', 'consulta', 'consultas', false],
+  realizacion_estudio: ['🔬', 'estudio', 'estudios', true],
+  practica: ['🧪', 'práctica', 'prácticas', true],
+  cirugia: ['🔪', 'cirugía', 'cirugías', true],
+  derivacion: ['↪️', 'derivación', 'derivaciones', true],
+  otros: ['•', 'prestación', 'prestaciones', true],
+};
+const _ORDEN_DET = ['consulta', 'realizacion_estudio', 'practica', 'cirugia', 'derivacion', 'otros'];
+
+// ── Detalle expandible por médico: DÍA POR DÍA ──
+// Para cada día: cuántas atenciones hubo y CUÁLES (consultas: cuántas; estudios/
+// cirugías/prácticas: cuántas y de qué tipo, con el nombre). Si ya hay liquidación
+// generada usa su detalle "congelado"; si no, calcula en vivo con los datos del mes.
 function _detalleLiquidacionHTML(medicoId, mes) {
   const mid = Number(medicoId);
   const liq = liquidacionDe(mid, mes);
-  let detalle;
-  if (liq && liq.detalle && liq.detalle.length) {
-    detalle = liq.detalle.map(d => ({ fecha: d.fecha, paciente: d.paciente || '', descripcion: d.descripcion, rol: d.rol, monto: d.monto }));
-  } else {
-    const h = honorariosDeMedico(mid, mes);
-    detalle = h.detalle.map(d => {
-      const reg = DB.prestacionesRealizadas.find(r => r.id === d.prestacionId);
-      return { fecha: d.fecha, paciente: reg ? (reg.pacienteNombre || '') : '', descripcion: d.descripcion, rol: d.rol, monto: d.monto };
-    });
-  }
-  if (!detalle.length) return '<p class="muted" style="margin:8px 0">Sin prestaciones para este médico en el mes.</p>';
-  detalle.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
-  const filas = detalle.map(d => `<tr>
-      <td>${escHtml(d.fecha || '')}</td>
-      <td>${escHtml(d.paciente || '')}</td>
-      <td>${escHtml(d.descripcion || '')}</td>
-      <td>${d.rol === 'derivador' ? 'Derivador' : 'Realizador'}</td>
-      <td class="num">${fmtMoneda(d.monto, 'ARS')}</td>
-    </tr>`).join('');
-  const total = detalle.reduce((s, d) => s + d.monto, 0);
+  const fuente = (liq && liq.detalle && liq.detalle.length) ? liq.detalle : honorariosDeMedico(mid, mes).detalle;
+  // Normalizamos a entradas con fecha, categoría, descripción, cantidad, rol y monto.
+  const entradas = fuente.map(d => {
+    const reg = DB.prestacionesRealizadas.find(r => r.id === d.prestacionId);
+    const categoria = reg ? reg.categoria : (d.rol === 'derivador' ? 'derivacion' : 'otros');
+    const cantidad = (d.cantidad != null) ? Math.max(1, Math.floor(Number(d.cantidad) || 1))
+      : (reg ? Math.max(1, Math.floor(Number(reg.cantidad) || 1)) : 1);
+    return { fecha: d.fecha || '', categoria, descripcion: d.descripcion || '', cantidad, rol: d.rol, monto: d.monto };
+  });
+  if (!entradas.length) return '<p class="muted" style="margin:8px 0">Sin prestaciones para este médico en el mes.</p>';
+
+  // Agrupar por día → por categoría (con desglose por tipo).
+  const dias = {};
+  entradas.forEach(e => {
+    const dd = (dias[e.fecha] = dias[e.fecha] || { atenciones: 0, monto: 0, cats: {} });
+    dd.monto += e.monto;
+    const catKey = e.rol === 'derivador' ? 'derivacion' : (_CAT_DET[e.categoria] ? e.categoria : 'otros');
+    const c = (dd.cats[catKey] = dd.cats[catKey] || { n: 0, tipos: {} });
+    c.n += e.cantidad;
+    c.tipos[e.descripcion] = (c.tipos[e.descripcion] || 0) + e.cantidad;
+    if (e.rol !== 'derivador') dd.atenciones += e.cantidad;   // "atenciones" = lo que atendió (no las derivaciones)
+  });
+
+  const tiposTxt = (tipos, conNombres) => {
+    if (!conNombres) return '';
+    const parts = Object.entries(tipos).sort((a, b) => b[1] - a[1]).map(([desc, n]) => escHtml(desc) + (n > 1 ? ' ×' + n : ''));
+    return parts.length ? ' <span class="muted">(' + parts.join(', ') + ')</span>' : '';
+  };
+
+  const fechas = Object.keys(dias).sort();
+  const filas = fechas.map(f => {
+    const dd = dias[f];
+    const p = f.split('-');
+    const fechaLbl = p.length === 3 ? `${p[2]}/${p[1]}` : escHtml(f);
+    const quePaso = _ORDEN_DET.filter(c => dd.cats[c]).map(c => {
+      const [emoji, sing, plur, conNombres] = _CAT_DET[c];
+      const n = dd.cats[c].n;
+      return `${emoji} ${n} ${n === 1 ? sing : plur}${tiposTxt(dd.cats[c].tipos, conNombres)}`;
+    }).join(' · ');
+    return `<tr>
+      <td style="white-space:nowrap">${fechaLbl}</td>
+      <td class="num">${dd.atenciones || '—'}</td>
+      <td>${quePaso}</td>
+      <td class="num">${fmtMoneda(dd.monto, 'ARS')}</td>
+    </tr>`;
+  }).join('');
+
+  const totAt = fechas.reduce((s, f) => s + dias[f].atenciones, 0);
+  const totMonto = entradas.reduce((s, e) => s + e.monto, 0);
   return `<table class="tabla" style="margin:8px 0">
-      <thead><tr><th>Fecha</th><th>Paciente</th><th>Prestación</th><th>Rol</th><th class="num">Honorario</th></tr></thead>
+      <thead><tr><th>Día</th><th class="num">Atenciones</th><th>Qué se hizo</th><th class="num">Honorario</th></tr></thead>
       <tbody>${filas}</tbody>
-      <tfoot><tr><th colspan="4" style="text-align:right">Total a depositar</th><th class="num">${fmtMoneda(total, 'ARS')}</th></tr></tfoot>
+      <tfoot><tr><th>${fechas.length} día${fechas.length !== 1 ? 's' : ''}</th><th class="num">${totAt}</th><th style="text-align:right">Total a depositar</th><th class="num">${fmtMoneda(totMonto, 'ARS')}</th></tr></tfoot>
     </table>`;
 }
 

@@ -300,7 +300,7 @@
 
 <header class="top">
   <div class="brand">
-    <img src="logo.png?v=40" alt="SAM — Centro de Diagnóstico Médico" style="height:34px;background:#fff;border-radius:7px;padding:4px 8px;display:block">
+    <img src="logo.png?v=42" alt="SAM — Centro de Diagnóstico Médico" style="height:34px;background:#fff;border-radius:7px;padding:4px 8px;display:block">
   </div>
   <nav class="topnav" id="topnav">
     <button class="topnav-item active" data-dest="dashboard" onclick="irA('dashboard')"><span class="nav-icon">🏠</span> Dashboard</button>
@@ -550,7 +550,7 @@
           <label class="muted">+ Prestación <input id="ctrNuevoDesc" style="width:220px" placeholder="ej. Facoemulsificación" oninput="_autoClasificarAlta()"></label>
           <label class="muted">Tipo <select id="ctrNuevoCat" onchange="_altaCatManual()"></select></label>
           <label class="muted">Código <input id="ctrNuevoCodigo" style="width:90px" placeholder="660101"></label>
-          <label class="muted">Valor <input id="ctrNuevoValor" type="number" step="0.01" style="width:110px" placeholder="$"></label>
+          <label class="muted">Valor <input id="ctrNuevoValor" type="text" inputmode="decimal" style="width:110px" placeholder="$"></label>
           <button class="btn" onclick="agregarContratoManualUI()">+ Agregar</button>
         </div>
         <div id="ctrNuevoHint" class="muted" style="font-size:12px;min-height:16px;margin:-6px 0 8px"></div>
@@ -620,7 +620,7 @@
 
     <div class="adminpanel" data-p="valores" hidden>
       <div class="section-head"><h3 style="margin:0">Valores a médicos</h3></div>
-      <p class="muted" style="margin-top:0">Cada fila trae un campo <strong>«rige desde»</strong>: escribí el nuevo valor, elegí <strong>desde qué mes</strong> rige y <strong>Guardar</strong>. Ese valor vale de ese mes en adelante (hasta el próximo cambio) y <strong>no recalcula lo ya pagado</strong>. Sirve también para lo retroactivo: si en octubre te pasan el arancel de septiembre, poné «rige desde» en <em>septiembre</em> y el sistema te ofrece <strong>recalcular</strong> las liquidaciones afectadas. El selector <strong>«Ver valores vigentes en»</strong> es solo para mirar qué regía en un mes. La tabla también muestra el <strong>menor</strong> y el <strong>promedio</strong> de los contratos como referencia.</p>
+      <p class="muted" style="margin-top:0">Cada fila trae un campo <strong>«rige desde»</strong>: escribí el nuevo valor, elegí <strong>desde qué mes</strong> rige y <strong>Guardar</strong>. Ese valor vale de ese mes en adelante (hasta el próximo cambio) y <strong>no recalcula lo ya pagado</strong>: el valor anterior <strong>queda guardado</strong> — tocá <strong>«Historial»</strong> en la fila para ver todos los cambios, apilados uno sobre otro. Sirve también para lo retroactivo: si en octubre te pasan el arancel de septiembre, poné «rige desde» en <em>septiembre</em> y el sistema te ofrece <strong>recalcular</strong> las liquidaciones afectadas. Las filas de una prestación o de un médico aparecen <strong>vacías con «usa el general $…»</strong>: completá un número <em>solo</em> si querés un valor distinto al general. El selector <strong>«Ver valores vigentes en»</strong> es solo para mirar qué regía en un mes. La tabla también muestra el <strong>menor</strong> y el <strong>promedio</strong> de los contratos como referencia.</p>
       <div class="filtros">
         <label class="muted">Ver valores vigentes en <input type="month" id="valMes" onchange="renderValoresMedico()"></label>
         <label class="muted">Ver / editar valores de <select id="valScope" onchange="renderValoresMedico()"></select></label>
@@ -1205,42 +1205,42 @@
   </div>
 </div>
 
-<script src="js/datos.js?v=40"></script>
-<script src="js/auditoria.js?v=40"></script>
-<script src="js/usuarios.js?v=40"></script>
-<script src="js/nomenclador.js?v=40"></script>
-<script src="js/contratos.js?v=40"></script>
-<script src="js/matching.js?v=40"></script>
-<script src="js/pegar-resumen.js?v=40"></script>
-<script src="js/prestaciones.js?v=40"></script>
-<script src="js/honorarios.js?v=40"></script>
-<script src="js/caja.js?v=40"></script>
-<script src="js/liquidaciones.js?v=40"></script>
-<script src="js/derivaciones.js?v=40"></script>
-<script src="js/alarmas.js?v=40"></script>
-<script src="js/estadisticas.js?v=40"></script>
-<script src="js/ui-medicos.js?v=40"></script>
-<script src="js/ui-nomenclador.js?v=40"></script>
-<script src="js/ui-prestaciones.js?v=40"></script>
-<script src="js/ui-obras-sociales.js?v=40"></script>
-<script src="js/ui-sedes.js?v=40"></script>
-<script src="js/ui-consultorios.js?v=40"></script>
-<script src="js/ui-contratos.js?v=40"></script>
-<script src="js/ui-admin.js?v=40"></script>
-<script src="js/ui-honorarios.js?v=40"></script>
-<script src="js/ui-caja.js?v=40"></script>
-<script src="js/ui-liquidaciones.js?v=40"></script>
-<script src="js/ui-derivaciones.js?v=40"></script>
-<script src="js/ui-alarmas.js?v=40"></script>
-<script src="js/ui-estadisticas.js?v=40"></script>
-<script src="js/ui-carga-diaria.js?v=40"></script>
-<script src="js/ui-panel.js?v=40"></script>
-<script src="js/ui-usuarios.js?v=40"></script>
-<script src="js/diagnostico.js?v=40"></script>
-<script src="js/ui-diagnostico.js?v=40"></script>
-<script src="js/ui-dialogos.js?v=40"></script>
-<script src="js/auth.js?v=40"></script>
-<script src="js/persistencia.js?v=40"></script>
+<script src="js/datos.js?v=42"></script>
+<script src="js/auditoria.js?v=42"></script>
+<script src="js/usuarios.js?v=42"></script>
+<script src="js/nomenclador.js?v=42"></script>
+<script src="js/contratos.js?v=42"></script>
+<script src="js/matching.js?v=42"></script>
+<script src="js/pegar-resumen.js?v=42"></script>
+<script src="js/prestaciones.js?v=42"></script>
+<script src="js/honorarios.js?v=42"></script>
+<script src="js/caja.js?v=42"></script>
+<script src="js/liquidaciones.js?v=42"></script>
+<script src="js/derivaciones.js?v=42"></script>
+<script src="js/alarmas.js?v=42"></script>
+<script src="js/estadisticas.js?v=42"></script>
+<script src="js/ui-medicos.js?v=42"></script>
+<script src="js/ui-nomenclador.js?v=42"></script>
+<script src="js/ui-prestaciones.js?v=42"></script>
+<script src="js/ui-obras-sociales.js?v=42"></script>
+<script src="js/ui-sedes.js?v=42"></script>
+<script src="js/ui-consultorios.js?v=42"></script>
+<script src="js/ui-contratos.js?v=42"></script>
+<script src="js/ui-admin.js?v=42"></script>
+<script src="js/ui-honorarios.js?v=42"></script>
+<script src="js/ui-caja.js?v=42"></script>
+<script src="js/ui-liquidaciones.js?v=42"></script>
+<script src="js/ui-derivaciones.js?v=42"></script>
+<script src="js/ui-alarmas.js?v=42"></script>
+<script src="js/ui-estadisticas.js?v=42"></script>
+<script src="js/ui-carga-diaria.js?v=42"></script>
+<script src="js/ui-panel.js?v=42"></script>
+<script src="js/ui-usuarios.js?v=42"></script>
+<script src="js/diagnostico.js?v=42"></script>
+<script src="js/ui-diagnostico.js?v=42"></script>
+<script src="js/ui-dialogos.js?v=42"></script>
+<script src="js/auth.js?v=42"></script>
+<script src="js/persistencia.js?v=42"></script>
 <script>
 // ── Navegación entre secciones ──
 function showSection(id) {

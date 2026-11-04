@@ -195,7 +195,14 @@ function renderContratosTabla() {
       <td>${escHtml(f.codigo || '—')}</td>
       <td>${escHtml(f.descripcion)}${v && v.estado === 'Inactivo' ? ' <span class="badge-inactivo">Inactiva</span>' : ''}</td>
       <td>${pill}${forzada}</td>
-      <td><input type="number" step="0.01" id="ctr_${f.grupo}" value="${f.valor != null ? f.valor : ''}" style="width:130px" placeholder="sin cargar">${f.vigenciaDesde ? `<br><span class="muted" style="font-size:10px">rige desde ${escHtml(f.vigenciaDesde.slice(0, 7))}</span>` : ''}</td>
+      <td>
+        <input type="text" inputmode="decimal" id="ctr_${f.grupo}" value="${f.valor != null ? f.valor : ''}" style="width:130px" placeholder="sin cargar">
+        <div style="display:flex;gap:4px;align-items:center;margin-top:4px">
+          <span style="font-size:11px;color:var(--text2)" title="Desde qué mes rige este valor (en adelante, hasta el próximo cambio). El valor anterior queda en el Historial.">rige desde</span>
+          <input type="month" id="ctr_${f.grupo}_desde" value="${escHtml(mesSel)}" style="font-size:12px;width:120px">
+        </div>
+        <div class="muted" style="font-size:10px;margin-top:3px">${f.vigenciaDesde ? 'actual desde ' + escHtml(f.vigenciaDesde.slice(0, 7)) : 'sin valor'} · <button onclick="toggleContratoHistorial(${f.grupo})" style="font-size:11px;padding:1px 6px">Historial</button></div>
+      </td>
       <td class="num">${nosPaga != null ? fmtMoneda(nosPaga, 'ARS') + (iva > 0 ? '<br><span class="muted" style="font-size:10px">c/IVA ' + fmtMoneda(f.valor + iva, 'ARS') + '</span>' : '') : '—'}</td>
       <td class="acc">
         <button onclick="guardarValorContratoUI(${f.grupo})">Guardar</button>
@@ -203,7 +210,8 @@ function renderContratosTabla() {
         <button onclick="inactivarPrestacionUI(${f.grupo})" title="${v && v.estado === 'Inactivo' ? 'Reactivar' : 'Inactivar (dejar de ofrecerla sin borrar su historial)'}">${v && v.estado === 'Inactivo' ? '↺' : '🚫'}</button>
         <button class="danger" onclick="eliminarPrestacionUI(${f.grupo})" title="Eliminar la prestación del catálogo">🗑</button>
       </td>
-    </tr>`;
+    </tr>
+    <tr class="ctr-hist" id="ctr_${f.grupo}_hist" hidden><td colspan="7" style="background:#f8fafc;padding:0 10px">${_historialContratoHTML(os, f.grupo)}</td></tr>`;
   }).join('');
   // Resumen del contrato (estilo OIP): cuántas prestaciones con valor y totales.
   const conValor = filas.filter(f => f.valor != null);
@@ -243,7 +251,9 @@ function agregarContratoManualUI() {
   const cat = (document.getElementById('ctrNuevoCat') || {}).value || 'consulta';
   const cod = (document.getElementById('ctrNuevoCodigo') || {}).value || '';
   const desc = (document.getElementById('ctrNuevoDesc') || {}).value || '';
-  const val = (document.getElementById('ctrNuevoValor') || {}).value || '';
+  const valRaw = (document.getElementById('ctrNuevoValor') || {}).value || '';
+  const val = valRaw.trim() === '' ? 0 : parseMontoAR(valRaw);   // acepta "15.000" / "15000,50"
+  if (isNaN(val) || val < 0) { avisoUI('El valor debe ser un número válido. Ej: 15000 · 15.000 · 15.000,50'); return; }
   try {
     const r = agregarContratoManual(os, cat, cod, desc, val, hoyISO().slice(0, 7) + '-01');
     // Aprende la equivalencia (OS + código/nombre → prestación) para futuras importaciones.
@@ -263,13 +273,41 @@ function _avisoCobrosRegistrados(os) {
 
 function guardarValorContratoUI(grupo) {
   const os = document.getElementById('ctrOS').value;
-  const v = document.getElementById('ctr_' + grupo).value;
-  if (v === '' || isNaN(Number(v))) { avisoUI('El valor debe ser un número.'); return; }
-  const mes = (document.getElementById('ctrMes') || {}).value || hoyISO().slice(0, 7);
-  try { setContratoDeMes(os, grupo, v, mes); }
+  const raw = (document.getElementById('ctr_' + grupo) || {}).value || '';
+  // Acepta el formato argentino ("15.000", "15000,50"): antes type=number descartaba
+  // la coma y leía "15.000" como 15 → el valor "no se tomaba".
+  const monto = parseMontoAR(raw);
+  if (isNaN(monto) || monto < 0) { avisoUI('El valor debe ser un número válido. Ej: 15000 · 15.000 · 15.000,50'); return; }
+  // "rige desde" propio de la fila; si no, el mes que se está viendo (#ctrMes) o el actual.
+  const desdeEl = document.getElementById('ctr_' + grupo + '_desde');
+  const mes = (desdeEl && desdeEl.value) ? desdeEl.value : ((document.getElementById('ctrMes') || {}).value || hoyISO().slice(0, 7));
+  try { setContratoDeMes(os, grupo, monto, mes); }
   catch (e) { avisoUI(e.message); return; }
   if (typeof sincronizarUI === 'function') sincronizarUI(); else renderContratos();
   _avisoCobrosRegistrados(os);
+}
+
+// ── Historial de cambios del contrato de una prestación para una OS ──
+function _historialContratoHTML(obraSocial, grupo) {
+  const g = Number(grupo);
+  const vers = (DB.contratos || [])
+    .filter(c => c.obraSocial === obraSocial && Number(c.grupoNomenclador) === g)
+    .sort((a, b) => (a.vigenciaDesde < b.vigenciaDesde ? 1 : -1));   // más nuevo primero
+  if (!vers.length) return '<p class="muted" style="margin:6px 0;font-size:12px">Sin cambios guardados todavía para este contrato.</p>';
+  const items = vers.map((v, i) => {
+    const hasta = v.vigenciaHasta ? ('hasta ' + v.vigenciaHasta.slice(0, 7)) : '<strong>vigente</strong>';
+    const actual = (i === 0 && !v.vigenciaHasta) ? ' ← actual' : '';
+    return `<li style="padding:2px 0">rige desde <strong>${escHtml(v.vigenciaDesde.slice(0, 7))}</strong> ${hasta} → <strong>${fmtMoneda(v.valor, 'ARS')}</strong>${actual}</li>`;
+  }).join('');
+  return `<div style="padding:8px 4px">
+    <div class="muted" style="font-size:11px;margin-bottom:4px">Historial de cambios (se graban uno sobre otro, sin pisar lo anterior):</div>
+    <ul style="margin:0;padding-left:18px;font-size:12px">${items}</ul>
+  </div>`;
+}
+
+function toggleContratoHistorial(grupo) {
+  const el = document.getElementById('ctr_' + Number(grupo) + '_hist');
+  if (el) el.hidden = !el.hidden;
 }
 
 // ── Aumento por OS, importación de archivo y plantilla ──
@@ -522,7 +560,7 @@ function renderCobroSAM() {
           <td>${escHtml(f.obraSocial)}${sinC}</td>
           <td class="num">${fmtMoneda(f.facturado, 'ARS')}</td>
           <td class="num">${fmtMoneda(f.esperado, 'ARS')}</td>
-          <td class="num"><input type="number" id="cob_rec_${i}" value="${f.esperado}" style="width:120px" title="Lo que SAM te transfirió"></td>
+          <td class="num"><input type="text" inputmode="decimal" id="cob_rec_${i}" value="${f.esperado}" style="width:120px" title="Lo que SAM te transfirió"></td>
           <td class="num muted">—</td>
           <td><input type="date" id="cob_fec_${i}" value="${hoyISO()}"></td>
           <td class="acc"><button class="btn" onclick="registrarCobroSAMUI(${i})">Registrar</button></td>
@@ -554,7 +592,12 @@ function registrarCobroSAMUI(i) {
   const os = _cobroOS[i];
   const recEl = document.getElementById('cob_rec_' + i);
   const fecEl = document.getElementById('cob_fec_' + i);
-  try { registrarCobroSAM(mes, os, fecEl ? fecEl.value : null, recEl ? recEl.value : null); }
+  let recibido = null;
+  if (recEl && recEl.value.trim() !== '') {
+    recibido = parseMontoAR(recEl.value);   // acepta "15.000" / "15000,50"
+    if (isNaN(recibido) || recibido < 0) { avisoUI('El monto cobrado debe ser un número válido. Ej: 15000 · 15.000 · 15.000,50'); return; }
+  }
+  try { registrarCobroSAM(mes, os, fecEl ? fecEl.value : null, recibido); }
   catch (e) { avisoUI(e.message); return; }
   renderCobroSAM();
   if (typeof renderCaja === 'function') renderCaja();

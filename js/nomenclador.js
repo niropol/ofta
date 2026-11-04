@@ -234,3 +234,31 @@ function fmtMoneda(monto, moneda) {
   const s = n.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   return (moneda === 'USD' ? 'US$ ' : '$ ') + s;
 }
+
+// Interpreta un monto escrito a la ARGENTINA (o a la inglesa) y devuelve un número.
+// Acepta: "15000", "15.000" (punto de miles → 15000), "15000,50" (coma decimal),
+// "15.000,50", "1.500.000", "$ 15.000", "15000.50". Devuelve NaN si no es un número.
+// Resuelve el problema de que <input type="number"> descartaba la coma o leía
+// "15.000" como 15 → los valores "no se guardaban" o quedaban mal.
+function parseMontoAR(entrada) {
+  if (entrada == null) return NaN;
+  let t = String(entrada).trim().replace(/\s/g, '').replace(/\$/g, '').replace(/%/g, '').replace(/US/i, '');
+  if (t === '') return NaN;
+  const hayComa = t.includes(',');
+  const hayPunto = t.includes('.');
+  if (hayComa && hayPunto) {
+    // El separador que aparece último es el decimal; el otro es de miles.
+    if (t.lastIndexOf(',') > t.lastIndexOf('.')) t = t.replace(/\./g, '').replace(',', '.');
+    else t = t.replace(/,/g, '');
+  } else if (hayComa) {
+    t = t.replace(/\./g, '').replace(',', '.');   // coma = decimal
+  } else if (hayPunto) {
+    // Solo puntos: si hay más de uno, o el último grupo tiene 3 dígitos, son de miles.
+    const partes = t.split('.');
+    if (partes.length > 2 || (partes[1] && partes[1].length === 3)) t = t.replace(/\./g, '');
+    // (un solo punto con 1 o 2 decimales, ej "15.5", se deja como decimal)
+  }
+  if (!/^-?\d*\.?\d*$/.test(t) || t === '' || t === '.') return NaN;
+  const n = Number(t);
+  return isNaN(n) ? NaN : n;
+}

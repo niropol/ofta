@@ -25,7 +25,7 @@ const EXPONER = [
   'redondearAbajo', 'CATEGORIAS_VALOR_MEDICO', 'valorMedicoVigente', 'montoValorMedico', 'setValorMedico', 'setValorMedicoActual', 'setValorMedicoDeMes', 'vigenciaValorMedico', 'listarValoresMedicoActuales',
   'setHonorarioMedicoInsumo',
   'honorariosDePrestacion', 'honorariosDeMedico', 'honorariosDelMes',
-  'renderValoresMedico', 'guardarValorInlineUI',
+  'renderValoresMedico', 'guardarValorInlineUI', '_historialValorHTML', 'toggleValorHistorial',
   // caja
   'CATEGORIAS_GASTO', 'registrarMovimientoCaja', 'registrarGasto', 'editarMovimientoCaja',
   'eliminarMovimientoCaja', 'registrarEgresoPagoMedico', 'quitarEgresosDeLiquidacion',
@@ -50,7 +50,7 @@ const EXPONER = [
   // nomenclador: lógica de versionado de precios
   'hoyISO', 'versionesDe', 'precioVigente', 'versionActual', 'listarPrestaciones',
   'crearPrestacion', 'editarPrestacion', 'versionarPrecio', 'toggleEstadoPrestacion',
-  'eliminarPrestacion', '_referenciasNomenclador', 'fmtMoneda',
+  'eliminarPrestacion', '_referenciasNomenclador', 'fmtMoneda', 'parseMontoAR',
   // nomenclador: UI
   'editarPrestacionUI', 'guardarPrestacion', 'onCategoriaChangePrest', 'eliminarPrestacionUI', 'inactivarPrestacionUI',
   'setCostoInsumo',
@@ -93,6 +93,7 @@ const EXPONER = [
   'insumoModo', 'setInsumoModo', 'costoInsumosDelMes',
   'ivaAlicuota', 'lineaGravada', 'ivaDeLinea', '_modalidadIVAdeOS', 'ivaInsumoAlicuota', 'ivaDeInsumo',
   'renderContratos', 'guardarValorContratoUI', 'registrarCobroSAMUI', 'toggleIvaPrestacionUI',
+  '_historialContratoHTML', 'toggleContratoHistorial',
   'comparativaContratos',
   // matcheo de contratos (alias + sugerencias)
   'similitudTexto', 'buscarAliasContrato', 'guardarAliasContrato', 'olvidarAliasContrato',
