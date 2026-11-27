@@ -238,8 +238,8 @@ describe('Contratos e ingreso de SAM', () => {
     app.setContrato('IOMA', cons.grupo, 15000, '2026-01-01');
     const rA = app.registrarPrestacion({ fecha: '2026-03-10', categoria: 'consulta', grupoNomenclador: cons.grupo, medicoRealizadorId: 501, obraSocial: 'OSDE' });
     const rB = app.registrarPrestacion({ fecha: '2026-03-10', categoria: 'consulta', grupoNomenclador: cons.grupo, medicoRealizadorId: 501, obraSocial: 'IOMA' });
-    expect(app.ingresoSAMDePrestacion(rA).ingreso).toBe(8000);   // 40% de 20.000
-    expect(app.ingresoSAMDePrestacion(rB).ingreso).toBe(6000);   // 40% de 15.000 (otra OS, otro valor)
+    expect(app.ingresoSAMDePrestacion(rA).ingreso).toBe(10000);  // consulta: 50% de 20.000
+    expect(app.ingresoSAMDePrestacion(rB).ingreso).toBe(7500);   // consulta: 50% de 15.000 (otra OS, otro valor)
   });
 
   it('la consulta/estudio sin contrato para su OS marca faltaContrato', () => {

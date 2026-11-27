@@ -87,7 +87,7 @@ describe('Estadísticas — resumen del mes', () => {
     expect(csv).toContain('Pago SAM');
   });
 
-  it('desglose por categoría: cantidad + facturado + ingreso (40%)', () => {
+  it('desglose por categoría: cantidad + facturado + ingreso (consulta 50% / resto 40%)', () => {
     const c = nom('consulta'); const faco = nom('cirugia');
     app.setContrato('OSDE', c.grupo, 10000, '2026-01-01');
     app.setContrato('OSDE', faco.grupo, 1000000, '2026-01-01');
@@ -98,7 +98,7 @@ describe('Estadísticas — resumen del mes', () => {
     const cir = d.find(x => x.categoria === 'cirugia');
     expect(cons.cantidad).toBe(3);              // se cuentan las unidades
     expect(cons.facturado).toBe(30000);         // 10.000 × 3
-    expect(cons.ingreso).toBe(12000);           // 40% de 30.000
+    expect(cons.ingreso).toBe(15000);           // consulta: 50% de 30.000
     expect(cir.cantidad).toBe(1);
     expect(cir.ingreso).toBe(400000);           // 40% de 1.000.000
   });

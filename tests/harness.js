@@ -63,7 +63,7 @@ const EXPONER = [
   'pacienteFindOrCreate', 'pacienteLabel', 'medicoNombre',
   'registrarPrestacion', 'editarPrestacionRealizada', 'anularPrestacion',
   'reactivarPrestacion', 'eliminarPrestacionRealizada', 'listarPrestacionesRealizadas',
-  '_resolverInsumos', 'renderPrestaciones', 'irPaginaPrestaciones', 'abrirNuevaPrestacionRealizada', 'guardarPrestacionReg',
+  '_resolverInsumos', 'renderPrestaciones', 'irPaginaPrestaciones', 'abrirNuevaPrestacionRealizada', 'editarPrestacionRealizadaUI', 'guardarPrestacionReg',
   'agregarInsumoReg', 'quitarInsumoReg',
   // carga diaria (parte visible) y panel del mes
   'renderCargaDiaria', 'cdAgregarConsulta', 'cdAgregarEstudio', 'cdEditarCantidad', 'cdNuevaCirugia', 'cdSedeChange',
@@ -86,7 +86,7 @@ const EXPONER = [
   'renderSedes', 'abrirNuevaSede', 'editarSede', 'guardarSede', 'toggleEstadoSede',
   'eliminarSede', '_referenciasSede', 'marcarSedeActiva',
   // contratos (ingreso)
-  'porcentajeSAM', 'valorContrato', 'setContrato', 'eliminarContrato', 'contratosDeOS',
+  'porcentajeSAM', 'porcentajeSAMDe', 'valorContrato', 'setContrato', 'eliminarContrato', 'contratosDeOS',
   'aumentarContratosOS', 'previewAumentoContratos', 'resumenContratosPorOS', 'setContratoDeMes', 'vigenciaContrato', 'importarContratos', 'agregarContratoManual', 'comparativaContratos',
   'ingresoSAMDePrestacion', 'ingresoSAMDelMes', 'ingresoSAMPorOS', 'registrarCobroSAM', 'quitarCobroSAM',
   'comparacionCobroSAM', 'comparacionCobrosMes',

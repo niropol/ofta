@@ -30,9 +30,8 @@ function _catLabelSt(id) { return (categoriaInfo(id) || {}).label || id; }
 // ── Vista clínica ──
 function renderVistaClinica(cont, mes) {
   const r = resumenMes(mes);
-  const pct = DB.config.porcentajeSAM;
   const card = (t, v) => `<div class="saldo-card"><div class="saldo-titulo">${escHtml(t)}</div><div class="saldo-monto">${v}</div></div>`;
-  // Por categoría: cantidad hecha + lo facturado + lo que corresponde cobrar (40%).
+  // Por categoría: cantidad hecha + lo facturado + lo que corresponde cobrar (50% consultas / 40% resto).
   const desg = desgloseCategoriasMes(mes);
   const totCant = desg.reduce((s, d) => s + d.cantidad, 0);
   const cats = desg.map(d => `<tr>
@@ -53,7 +52,7 @@ function renderVistaClinica(cont, mes) {
       ${card('Prácticas', pc['practica'] || 0)}
       ${card('Cirugías', pc['cirugia'] || 0)}
       ${card('Facturado a SAM', fmtMoneda(r.facturadoSAM, 'ARS'))}
-      ${card('SAM paga (' + DB.config.porcentajeSAM + '%)', fmtMoneda(r.ingresoSAM, 'ARS'))}
+      ${card('SAM paga', fmtMoneda(r.ingresoSAM, 'ARS'))}
       ${card('Honorarios médicos', fmtMoneda(r.honorariosCalc, 'ARS'))}
       ${cardMargen('Margen estimado', r.margenEstimado)}
       ${card('Saldo caja pesos', fmtMoneda(r.saldos.ARS.total, 'ARS'))}
@@ -67,7 +66,7 @@ function renderVistaClinica(cont, mes) {
     ${_avisosResumenHtml(mes)}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
       <div><h4>Prestaciones por categoría</h4>
-        <table class="tabla"><thead><tr><th>Categoría</th><th class="num">Cantidad</th><th class="num">Facturado</th><th class="num">A cobrar (${pct}%)</th></tr></thead>
+        <table class="tabla"><thead><tr><th>Categoría</th><th class="num">Cantidad</th><th class="num">Facturado</th><th class="num">A cobrar (SAM)</th></tr></thead>
           <tbody>${cats || '<tr><td colspan="4" class="muted">Sin datos</td></tr>'}</tbody>
           <tfoot><tr><th>Total</th><th class="num">${totCant}</th><th class="num">${fmtMoneda(r.facturadoSAM, 'ARS')}</th><th class="num">${fmtMoneda(r.ingresoSAM, 'ARS')}</th></tr></tfoot></table></div>
       <div><h4>Consultas/prestaciones por día</h4>
@@ -382,7 +381,6 @@ function _abrirGmailCompose(to, asunto, cuerpo) {
 
 function exportarResumenPDF(mes) {
   const r = resumenMes(mes);
-  const pct = DB.config.porcentajeSAM;
   const desg = desgloseCategoriasMes(mes);
   const cats = desg.map(d => `<tr>
       <td>${escHtml(_catLabelSt(d.categoria))}</td>
@@ -400,7 +398,7 @@ function exportarResumenPDF(mes) {
       <tr><td>Prestaciones</td><td style="text-align:right">${r.totalPrestaciones}</td></tr>
       <tr><td>Consultas</td><td style="text-align:right">${r.consultas}</td></tr>
       <tr><td>SAM factura a las OS</td><td style="text-align:right">${fmtMoneda(r.facturadoSAM, 'ARS')}</td></tr>
-      <tr><td>SAM paga (${pct}%)</td><td style="text-align:right">${fmtMoneda(r.ingresoSAM, 'ARS')}</td></tr>
+      <tr><td>SAM paga (50% consultas / ${porcentajeSAM()}% resto)</td><td style="text-align:right">${fmtMoneda(r.ingresoSAM, 'ARS')}</td></tr>
       <tr><td>Honorarios del mes</td><td style="text-align:right">${fmtMoneda(r.honorariosCalc, 'ARS')}</td></tr>
       <tr><td>Liquidado</td><td style="text-align:right">${fmtMoneda(r.liquidado, 'ARS')}</td></tr>
       <tr><td>Margen estimado</td><td style="text-align:right">${fmtMoneda(r.margenEstimado, 'ARS')}</td></tr>
@@ -408,7 +406,7 @@ function exportarResumenPDF(mes) {
       <tr><td>Saldo caja pesos</td><td style="text-align:right">${fmtMoneda(r.saldos.ARS.total, 'ARS')}</td></tr>
     </tbody></table>
     <h3>Prestaciones por categoría</h3>
-    <table><thead><tr><th>Categoría</th><th style="text-align:right">Cantidad</th><th style="text-align:right">Facturado a SAM</th><th style="text-align:right">SAM paga (${pct}%)</th></tr></thead>
+    <table><thead><tr><th>Categoría</th><th style="text-align:right">Cantidad</th><th style="text-align:right">Facturado a SAM</th><th style="text-align:right">SAM paga</th></tr></thead>
       <tbody>${cats}</tbody>
       <tfoot><tr><th>Total</th><th style="text-align:right">${totCant}</th><th style="text-align:right">${fmtMoneda(r.facturadoSAM, 'ARS')}</th><th style="text-align:right">${fmtMoneda(r.ingresoSAM, 'ARS')}</th></tr></tfoot></table>
     ${cobHtml}`;

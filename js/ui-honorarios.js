@@ -63,16 +63,17 @@ function renderValoresMedico() {
   const fecha = mesSel + '-01';
 
   // Sugerencia: menor y promedio de los contratos (entre OS) de cada prestación,
-  // y el 40% de cada uno (lo que SAM efectivamente nos paga).
-  const pct = (typeof porcentajeSAM === 'function') ? porcentajeSAM() : 40;
+  // y el % que SAM nos paga (consultas 50%, resto 40%) de cada uno.
+  const pctDe = cat => (typeof porcentajeSAMDe === 'function') ? porcentajeSAMDe(cat) : 40;
   const compMap = {};
   (typeof comparativaContratos === 'function' ? comparativaContratos(fecha) : []).forEach(r => { compMap[r.grupo] = r; });
-  const p40 = v => Math.floor(v * pct / 100);
-  const celdaSug = grupo => {
+  const p40 = (v, cat) => Math.floor(v * pctDe(cat) / 100);
+  const celdaSug = (grupo, categoria) => {
     const r = grupo != null ? compMap[grupo] : null;
     if (!r) return '<td class="muted">—</td><td class="muted">—</td>';
-    return `<td class="muted" title="Contrato más barato entre obras sociales">${fmtMoneda(r.menorValor, 'ARS')} <span style="font-size:11px">(${escHtml(r.menorOS)})</span><br><span style="font-size:11px">${pct}%: <strong>${fmtMoneda(p40(r.menorValor), 'ARS')}</strong></span></td>`
-      + `<td class="muted" title="Promedio de los contratos${r.cantidadOS > 1 ? ' de ' + r.cantidadOS + ' OS' : ''}">${fmtMoneda(r.promedio, 'ARS')}<br><span style="font-size:11px">${pct}%: <strong>${fmtMoneda(p40(r.promedio), 'ARS')}</strong></span></td>`;
+    const pc = pctDe(categoria);
+    return `<td class="muted" title="Contrato más barato entre obras sociales">${fmtMoneda(r.menorValor, 'ARS')} <span style="font-size:11px">(${escHtml(r.menorOS)})</span><br><span style="font-size:11px">${pc}%: <strong>${fmtMoneda(p40(r.menorValor, categoria), 'ARS')}</strong></span></td>`
+      + `<td class="muted" title="Promedio de los contratos${r.cantidadOS > 1 ? ' de ' + r.cantidadOS + ' OS' : ''}">${fmtMoneda(r.promedio, 'ARS')}<br><span style="font-size:11px">${pc}%: <strong>${fmtMoneda(p40(r.promedio, categoria), 'ARS')}</strong></span></td>`;
   };
 
   // Etiqueta de un valor según su modo: "$12.000" (fijo) o "20%" (porcentaje).
@@ -105,14 +106,16 @@ function renderValoresMedico() {
     const histBtn = `<button onclick="toggleValorHistorial('${id}')" style="font-size:11px;padding:2px 6px;margin-top:3px" title="Ver todos los cambios guardados de este valor (uno sobre otro)">Historial</button>`;
     const hint = `<div style="font-size:11px">${rigeTxt}${heredaTxt}</div>${histBtn}`;
 
-    // Rojo si el pago supera lo que SAM te deja: en $ = 40% del contrato más barato; en % = el propio 40%.
+    // Rojo si el pago supera lo que SAM te deja: en $ = % del contrato más barato; en % = el propio %.
+    // Consultas usan 50%, el resto 40%.
+    const pctCat = pctDe(categoria);
     const r = grupo != null ? compMap[grupo] : null;
-    const techo = r ? p40(r.menorValor) : null;
+    const techo = r ? p40(r.menorValor, categoria) : null;
     const efectivo = Number((valorInput !== '' && valorInput != null) ? valorInput : (efectivoRec ? efectivoRec.valor : 0)) || 0;
-    const excede = modo === 'pct' ? (efectivo > pct) : (techo != null && efectivo > techo);
+    const excede = modo === 'pct' ? (efectivo > pctCat) : (techo != null && efectivo > techo);
     const avisoTit = modo === 'pct'
-      ? 'Pagás más del ' + pct + '% (lo que SAM te deja por la prestación)'
-      : (techo != null ? 'Pagás más que el ' + pct + '% del contrato más barato (' + fmtMoneda(techo, 'ARS') + ')' : '');
+      ? 'Pagás más del ' + pctCat + '% (lo que SAM te deja por la prestación)'
+      : (techo != null ? 'Pagás más que el ' + pctCat + '% del contrato más barato (' + fmtMoneda(techo, 'ARS') + ')' : '');
     const inpStyle = excede ? 'width:88px;border:2px solid var(--danger);background:#fdecec' : 'width:88px';
     return `<tr>
       <td>${escHtml(label)}${excede ? ' <span title="' + avisoTit + '" style="color:var(--danger)">⚠</span>' : ''}</td>
@@ -127,7 +130,7 @@ function renderValoresMedico() {
         <span style="font-size:11px;color:var(--text2)" title="Desde qué mes rige este valor (en adelante, hasta el próximo cambio). Cambialo para corregir un mes pasado; el valor anterior queda guardado en el Historial.">rige desde</span>
         <input type="month" id="${id}_desde" value="${escHtml(mesSel)}" style="font-size:12px;width:120px">
       </div></td>
-      ${celdaSug(grupo)}
+      ${celdaSug(grupo, categoria)}
       <td class="muted">${hint}</td>
       <td class="acc"><button onclick="guardarValorInlineUI('${categoria}',${grupo || 'null'},${mid || 'null'},'${id}')">Guardar</button></td>
     </tr>
@@ -192,7 +195,7 @@ function renderValoresMedico() {
       <thead><tr><th>Prestación</th><th>Pago al médico</th><th>Menor contrato</th><th>Promedio contratos</th><th></th><th></th></tr></thead>
       <tbody>${cuerpo}</tbody>
     </table>
-    <p class="muted" style="margin-top:6px"><span style="color:var(--danger)">⚠ En rojo</span>: el pago supera el ${pct}% del contrato más barato (pagarías más de lo que SAM te deja por esa prestación). ${mid == null
+    <p class="muted" style="margin-top:6px"><span style="color:var(--danger)">⚠ En rojo</span>: el pago supera lo que SAM te deja por esa prestación (${pctDe('consulta')}% en consultas, ${porcentajeSAM()}% en el resto, del contrato más barato). ${mid == null
       ? 'Valores generales (todos los médicos). La fila «valor general» de cada bloque se usa cuando un tipo puntual no tiene valor propio. Elegí un médico arriba para ponerle un valor especial. En «Derivaciones» elegí esa categoría para fijar el pago por tipo derivado.'
       : 'Valor especial para <strong>' + escHtml(medicoNombre(mid)) + '</strong>. Vacío = usa el general. Los insumos son siempre generales.'}</p>`;
 }

@@ -337,6 +337,10 @@ function _finalizarPegar(r) {
     if (msg) msg.innerHTML = '<div class="diag-err" style="margin:8px 0">No se cargó ninguna fila (revisá la detección y los precios/contratos).</div>';
     return;
   }
+  // Mes(es) de lo que se acaba de cargar (para dejar el filtro de «Todas» en ese mes).
+  const mesesCargados = [...new Set((_pegarPlan || [])
+    .filter(p => !p.problema && !p.duplicado)
+    .map(p => (p.fecha || '').slice(0, 7)).filter(Boolean))];
   cerrarModalPegar();
   if (typeof sincronizarUI === 'function') sincronizarUI(); else renderCargaDiaria();
   let m = 'Cargadas ' + r.ok + ' prestación(es)';
@@ -344,5 +348,22 @@ function _finalizarPegar(r) {
   if (r.duplicadas) m += ', ' + r.duplicadas + ' duplicada(s) no subida(s)';
   if (r.omitidas) m += ', ' + r.omitidas + ' omitida(s) sin reconocer';
   if (r.errores && r.errores.length) m += ', ' + r.errores.length + ' con error (' + escHtml(r.errores[0].motivo) + ')';
-  avisoUI(m + '.');
+  // Ofrecer revisar/corregir: la carga masiva puede traer errores que después
+  // descuadran liquidaciones y cobros. En «Todas las prestaciones» se edita cada una.
+  if (typeof confirmarUI === 'function') {
+    confirmarUI(m + '.\n\n¿Querés revisar o corregir lo cargado ahora? Vas a «Todas las prestaciones», donde podés editar fecha, médico, obra social, prestación, cantidad o anular cada una.')
+      .then(ir => { if (ir) _irARevisarPrestaciones(mesesCargados.length === 1 ? mesesCargados[0] : ''); });
+  } else {
+    avisoUI(m + '.');
+  }
+}
+
+// Lleva a Carga diaria ▸ «Todas las prestaciones», opcionalmente filtrando por un mes.
+function _irARevisarPrestaciones(mes) {
+  if (typeof irA === 'function') irA('carga');
+  if (typeof visTab === 'function') visTab('todas');
+  if (mes) { const el = document.getElementById('regFiltroMes'); if (el) el.value = mes; }
+  if (typeof renderPrestaciones === 'function') renderPrestaciones();
+  const cont = document.getElementById('prestacionesTabla');
+  if (cont) { try { cont.scrollIntoView({ block: 'start' }); } catch (e) {} }
 }

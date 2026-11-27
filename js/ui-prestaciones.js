@@ -224,7 +224,7 @@ function abrirNuevaPrestacionRealizada(preset) {
   document.getElementById('modalRegTitulo').textContent = 'Cargar prestación';
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
   set('reg_id', '');
-  set('reg_fecha', preset.fecha || hoyISO()); set('reg_hora', ''); set('reg_extra', '');
+  set('reg_fecha', preset.fecha || hoyISO()); set('reg_hora', ''); set('reg_extra', ''); set('reg_cantidad', 1);
   _regInsumos = [];
   const catSel = preset.categoria || null;
   document.getElementById('reg_categoria').innerHTML = CATEGORIAS_REALIZADAS.map(c => `<option value="${c.id}"${c.id === catSel ? ' selected' : ''}>${escHtml(c.label)}</option>`).join('');
@@ -245,7 +245,7 @@ function editarPrestacionRealizadaUI(id) {
   document.getElementById('modalRegTitulo').textContent = 'Editar prestación';
   const set = (idf, v) => { const el = document.getElementById(idf); if (el) el.value = v == null ? '' : v; };
   set('reg_id', r.id);
-  set('reg_fecha', r.fecha); set('reg_hora', r.hora || ''); set('reg_extra', r.extraMedico || '');
+  set('reg_fecha', r.fecha); set('reg_hora', r.hora || ''); set('reg_extra', r.extraMedico || ''); set('reg_cantidad', Math.max(1, Math.floor(Number(r.cantidad) || 1)));
   _regInsumos = (r.insumos || []).map(i => ({ ...i }));
   document.getElementById('reg_categoria').innerHTML = CATEGORIAS_REALIZADAS.map(c => `<option value="${c.id}"${c.id === r.categoria ? ' selected' : ''}>${escHtml(c.label)}</option>`).join('');
   document.getElementById('reg_realizador').innerHTML = _optsMedicos(r.medicoRealizadorId, true, 'Elegí el médico…');
@@ -268,6 +268,7 @@ function guardarPrestacionReg() {
     fecha: val('reg_fecha'),
     hora: val('reg_hora'),
     categoria: val('reg_categoria'),
+    cantidad: Math.max(1, Math.floor(Number(val('reg_cantidad')) || 1)),
     grupoNomenclador: val('reg_prestacion'),
     medicoRealizadorId: val('reg_realizador'),
     medicoDerivadorId: val('reg_derivador') || null,

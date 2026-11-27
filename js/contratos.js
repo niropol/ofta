@@ -9,6 +9,15 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 function porcentajeSAM() { return Number(DB.config.porcentajeSAM) || 0; }
+// % que paga SAM según el TIPO de prestación: las consultas al porcentajeSAMConsulta
+// (50%), todo el resto al porcentajeSAM (40%). Un solo lugar para esta regla.
+function porcentajeSAMDe(categoria) {
+  if (categoria === 'consulta') {
+    const c = Number(DB.config.porcentajeSAMConsulta);
+    if (!isNaN(c) && c > 0) return c;
+  }
+  return porcentajeSAM();
+}
 function ivaAlicuota() { const v = Number(DB.config.ivaAlicuota); return isNaN(v) ? 0 : v; }
 function ivaInsumoAlicuota() { const v = Number(DB.config.ivaInsumo); return isNaN(v) ? 0 : v; }
 
@@ -344,7 +353,7 @@ function ingresoSAMDePrestacion(reg) {
   const vcConIva = (vc || 0) + ivaPrest;
   const factU = vcConIva + insBilling;
   const baseU = vcConIva + insReparto;
-  const ingU = Math.floor(baseU * porcentajeSAM() / 100);
+  const ingU = Math.floor(baseU * porcentajeSAMDe(reg.categoria) / 100);
   const ivaTotal = ivaPrest + ivaIns;
   return {
     ingreso: ingU * cant, facturado: factU * cant, base: baseU * cant,

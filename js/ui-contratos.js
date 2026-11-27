@@ -184,7 +184,8 @@ function renderContratosTabla() {
     const exenta = !(v && v.ivaExento === false);
     const grav = (typeof lineaGravada === 'function') ? lineaGravada(os, f.grupo, fecha) : !exenta;
     const iva = (f.valor != null && typeof ivaDeLinea === 'function') ? ivaDeLinea(os, f.grupo, f.valor, fecha) : 0;
-    const nosPaga = f.valor != null ? Math.floor((f.valor + iva) * porcentajeSAM() / 100) : null;
+    const pctF = porcentajeSAMDe(f.categoria);   // consultas 50%, resto 40%
+    const nosPaga = f.valor != null ? Math.floor((f.valor + iva) * pctF / 100) : null;
     const pill = exenta
       ? '<button class="pill" style="border:1px solid var(--borde);background:#eef2f7;cursor:pointer;font-size:11px;padding:3px 8px;border-radius:10px" onclick="toggleIvaPrestacionUI(' + f.grupo + ')">Exenta</button>'
       : '<button class="pill" style="border:1px solid #fde68a;background:#fffbeb;color:#92400e;cursor:pointer;font-size:11px;padding:3px 8px;border-radius:10px" onclick="toggleIvaPrestacionUI(' + f.grupo + ')">Gravada +' + ivaAlicuota() + '%</button>';
@@ -203,7 +204,7 @@ function renderContratosTabla() {
         </div>
         <div class="muted" style="font-size:10px;margin-top:3px">${f.vigenciaDesde ? 'actual desde ' + escHtml(f.vigenciaDesde.slice(0, 7)) : 'sin valor'} · <button onclick="toggleContratoHistorial(${f.grupo})" style="font-size:11px;padding:1px 6px">Historial</button></div>
       </td>
-      <td class="num">${nosPaga != null ? fmtMoneda(nosPaga, 'ARS') + (iva > 0 ? '<br><span class="muted" style="font-size:10px">c/IVA ' + fmtMoneda(f.valor + iva, 'ARS') + '</span>' : '') : '—'}</td>
+      <td class="num">${nosPaga != null ? fmtMoneda(nosPaga, 'ARS') + ' <span class="muted" style="font-size:10px">(' + pctF + '%)</span>' + (iva > 0 ? '<br><span class="muted" style="font-size:10px">c/IVA ' + fmtMoneda(f.valor + iva, 'ARS') + '</span>' : '') : '—'}</td>
       <td class="acc">
         <button onclick="guardarValorContratoUI(${f.grupo})">Guardar</button>
         <button onclick="editarPrestacionUI(${f.grupo})" title="Editar código/descripción">✎</button>
@@ -219,19 +220,19 @@ function renderContratosTabla() {
   conValor.forEach(f => {
     const ivaF = (typeof ivaDeLinea === 'function') ? ivaDeLinea(os, f.grupo, f.valor, fecha) : 0;
     totalValor += f.valor + ivaF;
-    totalNosPaga += Math.floor((f.valor + ivaF) * porcentajeSAM() / 100);
+    totalNosPaga += Math.floor((f.valor + ivaF) * porcentajeSAMDe(f.categoria) / 100);
   });
   const tile = (t, v, cls) => `<div class="saldo-card ${cls || ''}"><div class="saldo-titulo">${t}</div><div class="saldo-monto">${v}</div></div>`;
   const resumen = `<div class="saldos" style="margin-bottom:16px">
     ${tile('Prestaciones con valor', conValor.length + ' / ' + filas.length)}
     ${tile('Total facturado (c/IVA)', fmtMoneda(totalValor, 'ARS'))}
-    ${tile('Nos paga (' + porcentajeSAM() + '%)', fmtMoneda(totalNosPaga, 'ARS'), 'total')}
+    ${tile('Nos paga SAM', fmtMoneda(totalNosPaga, 'ARS'), 'total')}
   </div>`;
 
   cont.innerHTML = resumen + `
     <table class="tabla">
       <thead><tr><th>Tipo</th><th>Código</th><th>Descripción</th><th>IVA</th><th>Valor de contrato</th>
-        <th class="num">Nos paga (${porcentajeSAM()}%)</th><th></th></tr></thead>
+        <th class="num">Nos paga SAM</th><th></th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
 }
@@ -569,7 +570,7 @@ function renderCobroSAM() {
     tabla = `
       <table class="tabla">
         <thead><tr>
-          <th>Obra social</th><th class="num">Facturado</th><th class="num">SAM te paga (${porcentajeSAM()}%)</th>
+          <th>Obra social</th><th class="num">Facturado</th><th class="num">SAM te paga</th>
           <th class="num">Cobrado</th><th class="num">Diferencia</th><th>Fecha</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>

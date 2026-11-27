@@ -34,8 +34,8 @@ describe('Carga diaria por cantidad', () => {
     expect(r.cantidad).toBe(5);
     expect(r.obraSocial).toBe('IOMA');
     expect(r.pacienteId).toBe(null);
-    // 40% de 20.000 = 8.000, por 5 = 40.000
-    expect(app.ingresoSAMDePrestacion(r).ingreso).toBe(40000);
+    // consulta: 50% de 20.000 = 10.000, por 5 = 50.000
+    expect(app.ingresoSAMDePrestacion(r).ingreso).toBe(50000);
   });
 
   it('sumar de nuevo la misma consulta/OS acumula en la misma línea', () => {

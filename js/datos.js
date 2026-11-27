@@ -74,7 +74,8 @@ const DB = {
     empresa: 'OFTA — Oftalmología',
     sedeActiva: 1,
     usuarioActualId: null,   // "actuando como" (simula el login hasta la Etapa 10)
-    porcentajeSAM: 40,       // % que SAM le paga a SAM Oftalmo (60 SAM / 40 SAM Oftalmo)
+    porcentajeSAM: 40,       // % que SAM le paga a SAM Oftalmo (60 SAM / 40 SAM Oftalmo) — vale para TODO salvo consultas
+    porcentajeSAMConsulta: 50, // las CONSULTAS las paga al 50%; el resto al porcentajeSAM (40)
     // Cómo se reparte el insumo (SAM siempre cobra; en ambos NO pagamos el costo):
     //   'total'  → Mecanismo 1: se reparte 60/40 lo facturado (el costo lo absorbe SAM).
     //   'margen' → Mecanismo 2: se descuenta el costo y se reparte 60/40 el margen.

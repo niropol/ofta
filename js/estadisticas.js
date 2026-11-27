@@ -170,7 +170,6 @@ function desgloseCategoriasMes(mes) {
 // ── Exportación: texto para WhatsApp (resumen del mes) — completo y detallado ──
 function resumenMesTextoWhatsApp(mes) {
   const r = resumenMes(mes);
-  const pct = DB.config.porcentajeSAM;
   const L = [];
   L.push(`👁 *OFTA* — Resumen ${mes}`);
   L.push('');
@@ -187,7 +186,7 @@ function resumenMesTextoWhatsApp(mes) {
 
   // Facturación y reparto con SAM (el 40% que justifica la cuenta).
   L.push(`🏦 *SAM factura:* ${fmtMoneda(r.facturadoSAM, 'ARS')}`);
-  if (r.ingresoSAM) L.push(`🏦 *SAM paga (${pct}%):* ${fmtMoneda(r.ingresoSAM, 'ARS')}  (${r.totalPrestaciones} prestación/es)`);
+  if (r.ingresoSAM) L.push(`🏦 *SAM paga:* ${fmtMoneda(r.ingresoSAM, 'ARS')}  (${r.totalPrestaciones} prestación/es)`);
   L.push(`👨‍⚕️ *Honorarios del mes:* ${fmtMoneda(r.honorariosCalc, 'ARS')}  (liquidado: ${fmtMoneda(r.liquidado, 'ARS')})`);
   L.push(`📈 *Margen estimado:* ${fmtMoneda(r.margenEstimado, 'ARS')}`);
   L.push('');

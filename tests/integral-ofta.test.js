@@ -34,7 +34,8 @@ describe('Mes completo OFTA (IVA + insumos + derivación)', () => {
     const ivaLente = rd(180000 * 21 / 100);   // insumo gravado 21%
     const cataLinea = 265000 + 180000 + ivaLente;
     const facturado = 10 * 22000 + 4 * (40000 + ivaOct) + cataLinea;
-    const ingreso = 10 * fl(22000 * 0.4) + 4 * fl((40000 + ivaOct) * 0.4) + fl(cataLinea * 0.4);
+    // Consultas al 50%; estudio y cirugía al 40%.
+    const ingreso = 10 * fl(22000 * 0.5) + 4 * fl((40000 + ivaOct) * 0.4) + fl(cataLinea * 0.4);
     const sam = app.ingresoSAMDelMes('2026-05');
     expect(sam.facturado).toBe(facturado);
     expect(sam.ingreso).toBe(ingreso);
