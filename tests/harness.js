@@ -89,7 +89,7 @@ const EXPONER = [
   'porcentajeSAM', 'porcentajeSAMDe', 'valorContrato', 'setContrato', 'eliminarContrato', 'contratosDeOS',
   'aumentarContratosOS', 'previewAumentoContratos', 'resumenContratosPorOS', 'setContratoDeMes', 'vigenciaContrato', 'importarContratos', 'agregarContratoManual', 'comparativaContratos',
   'ingresoSAMDePrestacion', 'ingresoSAMDelMes', 'ingresoSAMPorOS', 'registrarCobroSAM', 'quitarCobroSAM',
-  'comparacionCobroSAM', 'comparacionCobrosMes',
+  'comparacionCobroSAM', 'comparacionCobrosMes', 'prestacionesSinContratoMes',
   'insumoModo', 'setInsumoModo', 'costoInsumosDelMes',
   'ivaAlicuota', 'lineaGravada', 'ivaDeLinea', '_modalidadIVAdeOS', 'ivaInsumoAlicuota', 'ivaDeInsumo',
   'renderContratos', 'guardarValorContratoUI', 'registrarCobroSAMUI', 'toggleIvaPrestacionUI',

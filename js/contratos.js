@@ -447,6 +447,16 @@ function comparacionCobrosMes(mes) {
   };
 }
 
+// Prestaciones activas del mes SIN contrato cargado para su obra social: SAM no les
+// asigna valor, así que cuentan $0 y "achican" el total que SAM te paga. Devolverlas
+// permite avisar claramente dónde se pierde plata del total (y cargar el contrato).
+function prestacionesSinContratoMes(mes) {
+  return DB.prestacionesRealizadas
+    .filter(r => r.estado === 'activa' && (!mes || (r.fecha || '').slice(0, 7) === mes))
+    .filter(r => ingresoSAMDePrestacion(r).faltaContrato)
+    .map(r => ({ fecha: r.fecha, descripcion: r.descripcion, obraSocial: r.obraSocial, paciente: r.pacienteNombre || '' }));
+}
+
 // Registra en caja el cobro de SAM de UNA obra social para el mes. Evita duplicar.
 // montoRecibido: lo que SAM efectivamente transfirió (si se omite, usa el esperado).
 function registrarCobroSAM(mes, obraSocial, fechaCobro, montoRecibido) {
@@ -460,7 +470,7 @@ function registrarCobroSAM(mes, obraSocial, fechaCobro, montoRecibido) {
   const recibido = (montoRecibido == null || montoRecibido === '') ? esperado : Number(montoRecibido);
   if (isNaN(recibido) || recibido < 0) throw new Error('El monto recibido debe ser un número ≥ 0.');
   const dif = recibido - esperado;
-  const desc = 'Cobro SAM · ' + obraSocial + ' ' + mes + ' (' + porcentajeSAM() + '%)' +
+  const desc = 'Cobro SAM · ' + obraSocial + ' ' + mes +
     (dif !== 0 ? ' · dif ' + (dif > 0 ? '+' : '') + dif : '');
   const mov = registrarMovimientoCaja({
     fecha: fechaCobro || hoyISO(), tipo: 'ingreso', descripcion: desc,

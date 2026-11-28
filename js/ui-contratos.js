@@ -535,12 +535,27 @@ function renderCobroSAM() {
   const resumen = comparacionCobrosMes(mes);
   _cobroOS = resumen.filas.map(f => f.obraSocial);
 
+  // Aviso: prestaciones sin contrato cargado cuentan $0 → achican el total que SAM paga.
+  // Es la causa más común de "el total no da": falta cargar el valor de contrato de esa OS.
+  const sinCon = (typeof prestacionesSinContratoMes === 'function') ? prestacionesSinContratoMes(mes) : [];
+  let bannerSinContrato = '';
+  if (sinCon.length) {
+    const lista = sinCon.slice(0, 8).map(p =>
+      `<li>${escHtml(p.fecha)} · ${escHtml(p.descripcion)} · <strong>${escHtml(p.obraSocial)}</strong>${p.paciente ? ' · ' + escHtml(p.paciente) : ''}</li>`).join('');
+    const mas = sinCon.length > 8 ? `<li>…y ${sinCon.length - 8} más</li>` : '';
+    bannerSinContrato = `<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-weight:700;color:#991b1b;margin-bottom:4px">⚠ ${sinCon.length} prestación(es) sin contrato cargado — cuentan $0 en el total</div>
+      <div style="font-size:12px;color:#7f1d1d;margin-bottom:6px">Por eso el total que SAM te paga puede verse más bajo de lo esperado. Cargá el valor de contrato de esa obra social/prestación en <strong>«Nomenclador y contratos»</strong> y el total se completa.</div>
+      <ul style="margin:0;padding-left:18px;font-size:12px;color:#7f1d1d">${lista}${mas}</ul>
+    </div>`;
+  }
+
   let tabla;
   if (resumen.filas.length === 0) {
     tabla = '<p class="vacio">No hay prestaciones facturables en este mes.</p>';
   } else {
     const rows = resumen.filas.map((f, i) => {
-      const sinC = f.sinContrato ? ` <span class="muted">(${f.sinContrato} cirugía/s sin contrato)</span>` : '';
+      const sinC = f.sinContrato ? ` <span style="color:var(--danger)">(${f.sinContrato} sin contrato → $0)</span>` : '';
       if (f.registrado) {
         const dif = f.diferencia;
         const difTxt = dif === 0 ? '<span class="pos">coincide ✓</span>'
@@ -582,10 +597,10 @@ function renderCobroSAM() {
           <th colspan="2">${resumen.registradas}/${resumen.total} cobradas</th>
         </tr></tfoot>
       </table>
-      <p class="muted" style="margin-top:6px">Registrá cada obra social cuando te pague; el "Cobrado" es lo que realmente te transfirió (podés editarlo si difiere del 40% esperado).</p>`;
+      <p class="muted" style="margin-top:6px">«SAM te paga» = 50% de las consultas + 40% del resto, sobre lo facturado. Registrá cada obra social cuando te pague; el "Cobrado" es lo que realmente te transfirió (editalo si difiere de lo esperado).</p>`;
   }
 
-  cont.innerHTML = tabla;
+  cont.innerHTML = bannerSinContrato + tabla;
 }
 
 function registrarCobroSAMUI(i) {
