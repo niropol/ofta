@@ -168,6 +168,10 @@
     border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); }
   .tabla th, .tabla td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--borde); font-size: 13px; }
   .tabla th { background: var(--panel-2); color: var(--muted-2); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .tabla:not([data-nosort]) thead th { cursor: pointer; user-select: none; }
+  .tabla:not([data-nosort]) thead th:empty { cursor: default; }
+  .tabla:not([data-nosort]) thead th:not(:empty):hover { color: var(--primario); }
+  .tabla .sort-ind { font-size: 10px; opacity: .8; }
   .tabla tbody tr { transition: background .12s; }
   .tabla tbody tr:hover { background: var(--panel-2); }
   .tabla td.num, .tabla th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -300,7 +304,7 @@
 
 <header class="top">
   <div class="brand">
-    <img src="logo.png?v=43" alt="SAM — Centro de Diagnóstico Médico" style="height:34px;background:#fff;border-radius:7px;padding:4px 8px;display:block">
+    <img src="logo.png?v=44" alt="SAM — Centro de Diagnóstico Médico" style="height:34px;background:#fff;border-radius:7px;padding:4px 8px;display:block">
   </div>
   <nav class="topnav" id="topnav">
     <button class="topnav-item active" data-dest="dashboard" onclick="irA('dashboard')"><span class="nav-icon">🏠</span> Dashboard</button>
@@ -1210,42 +1214,43 @@
   </div>
 </div>
 
-<script src="js/datos.js?v=43"></script>
-<script src="js/auditoria.js?v=43"></script>
-<script src="js/usuarios.js?v=43"></script>
-<script src="js/nomenclador.js?v=43"></script>
-<script src="js/contratos.js?v=43"></script>
-<script src="js/matching.js?v=43"></script>
-<script src="js/pegar-resumen.js?v=43"></script>
-<script src="js/prestaciones.js?v=43"></script>
-<script src="js/honorarios.js?v=43"></script>
-<script src="js/caja.js?v=43"></script>
-<script src="js/liquidaciones.js?v=43"></script>
-<script src="js/derivaciones.js?v=43"></script>
-<script src="js/alarmas.js?v=43"></script>
-<script src="js/estadisticas.js?v=43"></script>
-<script src="js/ui-medicos.js?v=43"></script>
-<script src="js/ui-nomenclador.js?v=43"></script>
-<script src="js/ui-prestaciones.js?v=43"></script>
-<script src="js/ui-obras-sociales.js?v=43"></script>
-<script src="js/ui-sedes.js?v=43"></script>
-<script src="js/ui-consultorios.js?v=43"></script>
-<script src="js/ui-contratos.js?v=43"></script>
-<script src="js/ui-admin.js?v=43"></script>
-<script src="js/ui-honorarios.js?v=43"></script>
-<script src="js/ui-caja.js?v=43"></script>
-<script src="js/ui-liquidaciones.js?v=43"></script>
-<script src="js/ui-derivaciones.js?v=43"></script>
-<script src="js/ui-alarmas.js?v=43"></script>
-<script src="js/ui-estadisticas.js?v=43"></script>
-<script src="js/ui-carga-diaria.js?v=43"></script>
-<script src="js/ui-panel.js?v=43"></script>
-<script src="js/ui-usuarios.js?v=43"></script>
-<script src="js/diagnostico.js?v=43"></script>
-<script src="js/ui-diagnostico.js?v=43"></script>
-<script src="js/ui-dialogos.js?v=43"></script>
-<script src="js/auth.js?v=43"></script>
-<script src="js/persistencia.js?v=43"></script>
+<script src="js/datos.js?v=44"></script>
+<script src="js/auditoria.js?v=44"></script>
+<script src="js/usuarios.js?v=44"></script>
+<script src="js/nomenclador.js?v=44"></script>
+<script src="js/contratos.js?v=44"></script>
+<script src="js/matching.js?v=44"></script>
+<script src="js/pegar-resumen.js?v=44"></script>
+<script src="js/prestaciones.js?v=44"></script>
+<script src="js/honorarios.js?v=44"></script>
+<script src="js/caja.js?v=44"></script>
+<script src="js/liquidaciones.js?v=44"></script>
+<script src="js/derivaciones.js?v=44"></script>
+<script src="js/alarmas.js?v=44"></script>
+<script src="js/estadisticas.js?v=44"></script>
+<script src="js/ui-medicos.js?v=44"></script>
+<script src="js/ui-nomenclador.js?v=44"></script>
+<script src="js/ui-prestaciones.js?v=44"></script>
+<script src="js/ui-obras-sociales.js?v=44"></script>
+<script src="js/ui-sedes.js?v=44"></script>
+<script src="js/ui-consultorios.js?v=44"></script>
+<script src="js/ui-contratos.js?v=44"></script>
+<script src="js/ui-admin.js?v=44"></script>
+<script src="js/ui-honorarios.js?v=44"></script>
+<script src="js/ui-caja.js?v=44"></script>
+<script src="js/ui-liquidaciones.js?v=44"></script>
+<script src="js/ui-derivaciones.js?v=44"></script>
+<script src="js/ui-alarmas.js?v=44"></script>
+<script src="js/ui-estadisticas.js?v=44"></script>
+<script src="js/ui-carga-diaria.js?v=44"></script>
+<script src="js/ui-panel.js?v=44"></script>
+<script src="js/ui-usuarios.js?v=44"></script>
+<script src="js/diagnostico.js?v=44"></script>
+<script src="js/ui-diagnostico.js?v=44"></script>
+<script src="js/ui-dialogos.js?v=44"></script>
+<script src="js/ui-ordenar.js?v=44"></script>
+<script src="js/auth.js?v=44"></script>
+<script src="js/persistencia.js?v=44"></script>
 <script>
 // ── Navegación entre secciones ──
 function showSection(id) {

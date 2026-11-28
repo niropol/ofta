@@ -110,6 +110,8 @@ const EXPONER = [
   'esResumenTabla', 'parsearResumenTabla', 'aplicarResumenTabla', 'fechaMedicoYaCargada',
   // diagnóstico (Etapa 9)
   'runSelfTests', 'diagnosticoDatos', 'estadoNube', 'verificarNube',
+  // ordenar listados por columna
+  'ordenarTablaPorColumna', '_cmpOrden', '_ordenFecha', '_ordenNumero',
   // navegación
   'showSection', 'init', 'dashTab',
   // autenticación y roles por email
